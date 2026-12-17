@@ -2,289 +2,322 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="images/icon.png" type="image/jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>حاسبة الدرجات</title>
-
-    <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="حاسبة درجات ذكية وسريعة لطلاب الأزهر والتعليم العام والبكالوريا. احسب مجموعك، نسبتك المئوية، واحفظ نتيجتك كصورة بكل سهولة ومجاناً."
+      content="حاسبة درجات تعمل دون اتصال لطلاب الأزهر والتعليم العام والبكالوريا في مصر — احسب مجموعك ونسبتك المئوية واحفظ النتيجة كصورة."
     />
     <meta
       name="keywords"
-      content="حاسبة الدرجات, حساب النسبة المئوية, الأزهر, التعليم العام, نتيجة, درجات, حاسبة درجات, البكالوريا"
+      content="حاسبة الدرجات, حساب المجموع, النسبة المئوية, الأزهر, الثانوية العامة, البكالوريا, حاسبة مجموع الطالب, نتيجة الطالب"
     />
+    <meta name="author" content="Sohaib Sabry Al-Shazly" />
+    <meta name="robots" content="index, follow" />
+    <link
+      rel="canonical"
+      href="https://sohaib-frontend1.github.io/grade-calculator/"
+    />
+    <meta
+      name="theme-color"
+      content="#2563eb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0f172a"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="color-scheme" content="light dark" />
 
-    <!-- Open Graph / Social Media (Facebook, WhatsApp, LinkedIn) -->
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="images/icon-192.png"
+    />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <meta name="application-name" content="حاسبة الدرجات" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="حاسبة الدرجات" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="حاسبة الدرجات" />
+    <meta property="og:locale" content="ar_EG" />
     <meta
       property="og:title"
-      content="حاسبة الدرجات - لطلاب الأزهر والتعليم العام والبكالوريا"
+      content="حاسبة الدرجات لطلاب مصر | الأزهر والعام والبكالوريا"
     />
     <meta
       property="og:description"
-      content="احسب نتيجتك بسهولة، واعرف نسبتك المئوية، واحفظ النتيجة كصورة لمشاركتها مع أصدقائك."
+      content="احسب مجموعك ونسبتك المئوية بسهولة، وتعمل دون إنترنت."
     />
-    <meta property="og:image" content="images/share.jpg" />
     <meta
       property="og:url"
       content="https://sohaib-frontend1.github.io/grade-calculator/"
     />
+    <meta
+      property="og:image"
+      content="https://sohaib-frontend1.github.io/grade-calculator/images/share.jpg"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://sohaib-frontend1.github.io/grade-calculator/images/share.jpg"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="واجهة حاسبة الدرجات لحساب المجموع والنسبة المئوية لطلاب الأزهر والتعليم العام والبكالوريا"
+    />
+    <meta property="fb:app_id" content="حاسبة الدرجات" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="حاسبة الدرجات - لطلاب الأزهر والتعليم العام والبكالوريا"
+      content="حاسبة الدرجات لطلاب الأزهر والعام والبكالوريا في مصر"
     />
     <meta
       name="twitter:description"
-      content="احسب نتيجتك بسهولة، واعرف نسبتك المئوية، واحفظ النتيجة كصورة لمشاركتها مع أصدقائك."
+      content="حاسبة درجات تعمل دون اتصال: احسب مجموعك ونسبتك المئوية واحفظ النتيجة كصورة أو اطبع الجدول بسهولة."
     />
-    <meta name="twitter:image" content="images/share.jpg" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap"
-      rel="stylesheet"
+    <meta
+      name="twitter:image"
+      content="https://sohaib-frontend1.github.io/grade-calculator/images/share.jpg"
     />
+    <meta
+      name="twitter:image:alt"
+      content="واجهة حاسبة الدرجات لحساب المجموع والنسبة المئوية لطلاب الأزهر والتعليم العام والبكالوريا"
+    />
+    <meta name="twitter:site" content="@SohaibAlShdhly" />
+    <meta name="twitter:creator" content="@SohaibAlShdhly" />
 
-    <link rel="stylesheet" href="styles/style.css" />
+    <link rel="stylesheet" href="./styles/style.css" />
+    <script>
+      try {
+        document.documentElement.setAttribute(
+          "data-theme",
+          localStorage.getItem("theme") === "dark" ? "dark" : "light",
+        );
+      } catch (e) {
+        console.warn("Theme init failed:", e);
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    </script>
 
-    <!-- مكتبة html2canvas لتحويل عناصر DOM إلى صور -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Schema.org -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "حاسبة الدرجات",
+        "description": "حاسبة درجات تعمل دون اتصال لطلاب الأزهر والتعليم العام والبكالوريا في مصر — احسب مجموعك ونسبتك المئوية واحفظ النتيجة كصورة.",
+        "url": "https://sohaib-frontend1.github.io/grade-calculator/",
+        "image": "https://sohaib-frontend1.github.io/grade-calculator/images/share.jpg",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ar",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EGP"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Sohaib Sabry Al-Shazly"
+        },
+        "license": "https://creativecommons.org/licenses/by-nc/4.0/"
+      }
+    </script>
   </head>
-
   <body>
-    <div class="app-wrapper">
-      <header class="main-header">
-        <div class="logo">
-          <div class="img-cntr"><img src="images/logo.png" alt="logo" /></div>
-          <h1>حاسبة الدرجات</h1>
-        </div>
-        <div class="btns">
-          <button
-            class="theme-toggle"
-            onclick="toggleTheme()"
-            title="تبديل الوضع الليلي/النهاري"
-          >
-            <img src="images/sun.svg" alt="theme" id="themeIcon" />
-          </button>
-          <button
-            class="settings-toggle"
-            onclick="openSettingsModal()"
-            title="الإعدادات"
-          >
-            <img src="images/cog.svg" alt="settings" />
-          </button>
-
-          <button
-            class="help-toggle"
-            onclick="openHelpModal()"
-            title="دليل الاستخدام"
-          >
-            <img src="images/help.svg" alt="help" />
-          </button>
-        </div>
-      </header>
-
-      <div class="container" id="mainContainer">
-        <div class="tabs" id="mainTabs"></div>
-        <div id="tabContents"></div>
-
-        <button class="calculate-btn" onclick="calculate()">احسب النسبة</button>
-
-        <div id="result" class="result">
-          <h2>النتيجة</h2>
-          <p id="result-text"></p>
-          <div id="grade-message" class="grade-message"></div>
-          <div id="grades-table-container"></div>
-          <div class="progress-bar">
-            <div
-              id="progress-fill"
-              class="progress-fill"
-              style="width: 0%"
-            ></div>
-          </div>
-
-          <div class="result-buttons">
-            <button class="action-btn print-btn" onclick="printFullResult()">
-              <img src="images/print.svg" alt="" class="svg-img" />
-              <span>طباعة</span>
-            </button>
-            <button class="action-btn share-btn" onclick="shareAsImage(event)">
-              <img src="images/share-from-square.svg" alt="" class="svg-img" />
-              <span>مشاركة كصورة</span>
-            </button>
-            <button
-              class="action-btn print-table-btn"
-              onclick="printTableOnly()"
-            >
-              <img src="images/table-cells.svg" alt="" class="svg-img" />
-              <span>طباعة كجدول</span>
-            </button>
-            <button
-              class="action-btn save-table-btn"
-              onclick="saveTableAsImage(event)"
-            >
-              <img src="images/image.svg" alt="" class="svg-img" />
-              <span>حفظ الجدول كصورة</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="tablePrintArea" style="display: none"></div>
+    <header class="app-header">
+      <div class="brand">
+        <img src="./images/logo.png" alt="" width="36" height="36" />
+        <h1>حاسبة الدرجات</h1>
       </div>
-    </div>
-
-    <div id="modal" class="modal">
-      <div class="modal-content">
-        <h3 id="modal-title">إضافة مادة</h3>
-        <label for="subject-name">اسم المادة:</label>
-        <input type="text" id="subject-name" placeholder="اسم المادة" />
-        <label for="subject-max">الدرجة الكاملة:</label>
-        <input
-          type="number"
-          id="subject-max"
-          placeholder="الدرجة الكاملة"
-          min="0"
-          step="any"
-        />
-        <div class="modal-buttons">
-          <button class="modal-btn save" onclick="saveSubject()">حفظ</button>
-          <button class="modal-btn cancel" onclick="closeModal()">إلغاء</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="confirmModal" class="modal">
-      <div class="modal-content">
-        <h3>تأكيد الحذف</h3>
-        <p id="confirmMessage">متأكد أنك تريد حذف هذه المادة؟</p>
-        <div class="modal-buttons">
-          <button class="modal-btn danger" id="confirmYes">حذف</button>
-          <button class="modal-btn cancel" id="confirmNo">إلغاء</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="alertModal" class="modal">
-      <div class="modal-content">
-        <h3>تنبيه</h3>
-        <p id="alertMessage"></p>
-        <div class="modal-buttons">
-          <button class="modal-btn save" onclick="closeAlertModal()">
-            حسناً
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div id="settingsModal" class="modal" style="z-index: 999">
-      <div class="modal-content">
-        <h3>الإعدادات</h3>
-        <div class="settings-section">
-          <label for="passPercentInput">درجة النجاح %:</label>
-          <input
-            type="number"
-            id="passPercentInput"
-            value="50"
-            min="0"
-            max="100"
-            step="1"
-          />
-        </div>
-        <div class="settings-section">
-          <label>إدارة الأقسام</label>
-          <div class="sections-list" id="settingsSectionsList"></div>
-          <div class="section-row">
-            <input
-              type="text"
-              id="newSectionInput"
-              placeholder="اسم القسم الجديد"
-            />
-            <button
-              class="modal-btn save plus-add"
-              onclick="addSectionFromSettings()"
-            >
-              <img src="images/add.svg" alt="إضافة" class="add-new-sec-img" />
-            </button>
-          </div>
-        </div>
-        <div class="modal-buttons">
-          <button class="modal-btn save" onclick="saveSettings()">
-            حفظ الإعدادات
-          </button>
-          <button class="modal-btn cancel" onclick="closeSettingsModal()">
-            إلغاء
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal التعليمات -->
-    <div id="helpModal" class="modal">
-      <div class="modal-content help-content">
-        <h3>دليل الاستخدام</h3>
-        <button onclick="closeHelpModal()" class="close-help-btn delete-btn">
-          <img src="images/close.svg" alt="إغلاق" />
+      <div class="pill">
+        <button
+          id="themeBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="تبديل السمة"
+        >
+          <img
+            id="themeIc"
+            src="./images/moon.svg"
+            alt=""
+            width="22"
+            height="22"
+          /><span class="tooltip-text">الوضع الليلي</span>
         </button>
-        <div class="help-body">
-          <p>
-            يهدف هذا التطبيق إلى مساعدة الطلاب في حساب المجموع الكلي والنسبة
-            المئوية بسهولة وبدون الحاجة إلى اتصال بالإنترنت.
-          </p>
+        <button
+          id="settingsBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="الإعدادات"
+        >
+          <img src="./images/cog.svg" alt="" width="22" height="22" /><span
+            class="tooltip-text"
+            >الإعدادات</span
+          >
+        </button>
+        <button
+          id="helpBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="المساعدة"
+        >
+          <img src="./images/help.svg" alt="" width="22" height="22" /><span
+            class="tooltip-text"
+            >المساعدة</span
+          >
+        </button>
+      </div>
+    </header>
 
-          <h4>القسم الافتراضي</h4>
-          <p>
-            تنبيه هام: المواد الافتراضية في قسم "الأزهر" معدة خصيصاً لمنهج
-            <strong>الصف الأول الثانوي (علمي) - دفعة 2024/2025</strong>.
-          </p>
-
-          <h4>تخصيص المواد للصفوف الأخرى</h4>
-          <p><strong>الخيار الأول: تعديل القائمة الافتراضية</strong></p>
-          <ol>
-            <li>احذف المواد التي لا تدرسها بالضغط على الزر الأحمر.</li>
-            <li>عدّل الدرجات العظمى للمواد المشتركة بالضغط على الزر الأخضر.</li>
-            <li>أضف المواد الناقصة بالضغط على زر "إضافة مادة".</li>
-          </ol>
-
-          <p><strong>الخيار الثاني: إنشاء قسم جديد</strong></p>
-          <ol>
-            <li>افتح الإعدادات (أيقونة الترس).</li>
-            <li>اكتب اسم القسم الجديد في "إدارة الأقسام".</li>
-            <li>اضغط زر الإضافة (+).</li>
-            <li>اختر القسم الجديد وأضف مواده.</li>
-          </ol>
-
-          <h4>خطوات الاستخدام</h4>
-          <ol>
-            <li>اختر القسم والفصل الدراسي.</li>
-            <li>أدخل درجاتك في كل مادة.</li>
-            <li>اضغط "احسب النسبة".</li>
-            <li>احفظ النتيجة كصورة أو اطبعها.</li>
-          </ol>
-
-          <h4>الخصوصية</h4>
-          <p>جميع بياناتك محفوظة في متصفحك فقط ولا تُرسل لأي خادم خارجي.</p>
-        </div>
-        <div class="modal-buttons">
-          <button class="modal-btn save" onclick="closeHelpModal()">
-            فهمت
+    <main class="container">
+      <nav id="mainTabs" class="tabs" role="tablist" aria-label="الأقسام"></nav>
+      <div class="ctx">
+        <span id="ctxText"></span
+        ><button id="changeYearBtn" type="button" class="btn ghost">
+          تغيير الصف
+        </button>
+      </div>
+      <section id="subjectsBox" class="subjects" aria-live="polite"></section>
+      <div id="result" class="result" hidden>
+        <h2 id="resTitle">النتيجة</h2>
+        <p class="total">
+          <span id="majmou">مجموعك</span>: <span id="resTotal"></span>
+        </p>
+        <p id="resMsg" class="msg"></p>
+        <div class="bar"><div id="resBar" class="fill"></div></div>
+        <p id="resNote" class="note"></p>
+        <div class="result-buttons">
+          <button id="shareBtn" type="button" class="btn">
+            <img
+              src="./images/share-from-square.svg"
+              alt=""
+              width="20"
+              height="20"
+            />مشاركة كصورة
+          </button>
+          <button id="printTableBtn" type="button" class="btn">
+            <img
+              src="./images/table-cells.svg"
+              alt=""
+              width="20"
+              height="20"
+            />طباعة كجدول
+          </button>
+          <button id="saveTableBtn" type="button" class="btn">
+            <img src="./images/image.svg" alt="" width="20" height="20" />حفظ
+            الجدول كصورة
           </button>
         </div>
       </div>
+      <div id="tablePrintArea" class="table-area"></div>
+    </main>
+
+    <footer class="app-footer">
+      <div class="socials">
+        <a
+          data-social="linkedin"
+          href="https://www.linkedin.com/in/sohaib-a-18620b451/"
+          target="_blank"
+          rel="noopener"
+          aria-label="لينكدإن"
+          ><img
+            src="./images/linkedin.svg"
+            alt=""
+            width="22"
+            height="22"
+          /><span class="tooltip-text">لينكدإن</span></a
+        >
+        <a
+          data-social="facebook"
+          href="https://www.facebook.com/profile.php?id=61596647188976"
+          target="_blank"
+          rel="noopener"
+          aria-label="فيسبوك"
+          ><img
+            src="./images/facebook.svg"
+            alt=""
+            width="22"
+            height="22"
+          /><span class="tooltip-text">فيسبوك</span></a
+        >
+        <a
+          data-social="x"
+          href="https://x.com/SohaibAlShdhly"
+          target="_blank"
+          rel="noopener"
+          aria-label="إكس"
+          ><img
+            src="./images/x-twitter.svg"
+            alt=""
+            width="22"
+            height="22"
+          /><span class="tooltip-text">إكس</span></a
+        >
+        <a
+          data-social="telegram"
+          href="https://t.me/SohaibAlshazly"
+          target="_blank"
+          rel="noopener"
+          aria-label="تيليجرام"
+          ><img
+            src="./images/telegram.svg"
+            alt=""
+            width="22"
+            height="22"
+          /><span class="tooltip-text">تيليجرام</span></a
+        >
+      </div>
+      <p dir="ltr">
+        © <span id="currentYear"></span> Sohaib Sabry Al-Shazly &mdash;
+        <a
+          href="https://creativecommons.org/licenses/by-nc/4.0/deed.ar"
+          target="_blank"
+          rel="noopener"
+          >Licensed under &Tab;<span>CC BY-NC 4.0</span></a
+        >
+        <span class="ver">v3.2.0</span>
+      </p>
+    </footer>
+
+    <div id="overlay" class="overlay" hidden>
+      <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
     </div>
+    <div id="pickOverlay" class="overlay pick-overlay" hidden>
+      <div id="pick" class="modal" role="dialog" aria-modal="true"></div>
+    </div>
+    <div id="dialogOverlay" class="overlay dialog-overlay" hidden>
+      <div
+        id="dialog"
+        class="modal dialog"
+        role="alertdialog"
+        aria-modal="true"
+      ></div>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
 
-    <footer class="footer">
-  <p>لإظهار التعليمات اضغط على أيقونة <img src="images/help.svg" class="help-icon" alt="i"> بالأعلى</p>
-  <p dir="ltr">&copy; <span id="currentYear">2026</span> Sohaib Sabry Al-Shazly Licensed under
-    <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ar" target="_blank">CC BY-NC 4.0</a>
-  </p>
-</footer>
-
-    <script src="scripts/script.js"></script>
+    <script src="./scripts/html2canvas.min.js"></script>
+    <script src="./scripts/script.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>

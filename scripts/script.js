@@ -1,916 +1,1762 @@
-/**
- * ============================================================
- *  حاسبة الدرجات — سكربت التطبيق
- * ============================================================
- */
+"use strict";
 
-const defaultSubjects = {
-  "azhar-term1": [
-    { name: "القرآن الكريم", max: 20 },
-    { name: "الفقه", max: 20 },
-    { name: "الحديث", max: 20 },
-    { name: "التفسير", max: 20 },
-    { name: "التوحيد", max: 20 },
-    { name: "الثقافة الإسلامية", max: 10 },
-    { name: "النحو", max: 20 },
-    { name: "الصرف", max: 20 },
-    { name: "البلاغة", max: 20 },
-    { name: "الإنشاء", max: 20 },
-    { name: "الأدب والمطالعة والنصوص", max: 20 },
-    { name: "اللغة الإنجليزية", max: 20 },
-    { name: "الرياضيات", max: 20 },
-    { name: "العلوم المتكاملة", max: 60 },
-    { name: "الحديث الشفوي", max: 10 },
+var CONFIG = {
+  social: {
+    linkedin: "https://www.linkedin.com/in/sohaib-a-18620b451/",
+    facebook: "https://www.facebook.com/profile.php?id=61596647188976",
+    x: "https://x.com/SohaibAlShdhly",
+    telegram: "https://t.me/SohaibAlshazly",
+  },
+  /* Local Storage Keys */
+  keys: {
+    sub: "gradecalc_subjects_v3",
+    sec: "gradecalc_sections_v3",
+    gr: "gradecalc_grades_v3",
+    pp: "gradecalc_passPercent_v3",
+    tab: "gradecalc_activeMainTab_v3",
+    yr: "gradecalc_activeYear_v3",
+    auto: "gradecalc_autosave_sections_v3",
+    colors: "gradecalc_table_colors_v3",
+    schema: "gradecalc_schema_v3",
+    theme: "theme",
+  },
+  schema: 5,
+  sections: ["azhar", "general", "baccalaureate"],
+  sectionLabels: {
+    azhar: "الأزهر",
+    general: "العام",
+    baccalaureate: "البكالوريا",
+  },
+  defaultPassPercent: 50,
+  passOnlyPercent: 50,
+  tableChunk: 6,
+  print: { widthPx: 1062, heightPx: 715, minScale: 0.35 },
+  toastMs: 3200,
+  years: [
+    "prim1",
+    "prim2",
+    "prim3",
+    "prim4",
+    "prim5",
+    "prim6",
+    "prep1",
+    "prep2",
+    "prep3",
+    "year1",
+    "year2",
+    "year3",
   ],
-  "azhar-allYear": [
-    { name: "القرآن الكريم", max: 40 },
-    { name: "الفقه", max: 40 },
-    { name: "الحديث", max: 40 },
-    { name: "التفسير", max: 40 },
-    { name: "التوحيد", max: 40 },
-    { name: "الثقافة الإسلامية", max: 20 },
-    { name: "النحو", max: 40 },
-    { name: "الصرف", max: 40 },
-    { name: "البلاغة", max: 40 },
-    { name: "الإنشاء", max: 40 },
-    { name: "الأدب والمطالعة والنصوص", max: 40 },
-    { name: "اللغة الإنجليزية", max: 40 },
-    { name: "الرياضيات", max: 40 },
-    { name: "العلوم المتكاملة", max: 120 },
-    { name: "الحديث الشفوي", max: 20 },
-  ],
-  general: [
-    { name: "اللغة العربية", max: 100 },
-    { name: "اللغة الإنجليزية", max: 100 },
-    { name: "الرياضيات", max: 100 },
-    { name: "العلوم", max: 100 },
-    { name: "الدراسات الاجتماعية", max: 100 },
+  ordinals: ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"],
+  stageOrder: ["prim", "prep", "year"],
+  stages: {
+    prim: { label: "الابتدائية", count: 6, word: "الابتدائي" },
+    prep: { label: "الإعدادية", count: 3, word: "الإعدادي" },
+    year: { label: "الثانوية", count: 3, word: "الثانوي" },
+  },
+  /* ---------- Colors of table ---------- */
+  presets: [
+    {
+      name: "الافتراضي",
+      head: "#5a5a5a",
+      headx: "#ffffff",
+      cell: "#f2e9a4",
+      cellx: "#000000",
+      bd: "#000000",
+    },
+    {
+      name: "أزرق",
+      head: "#1e40af",
+      headx: "#ffffff",
+      cell: "#dbeafe",
+      cellx: "#000000",
+      bd: "#1e3a8a",
+    },
+    {
+      name: "أخضر",
+      head: "#166534",
+      headx: "#ffffff",
+      cell: "#dcfce7",
+      cellx: "#000000",
+      bd: "#14532d",
+    },
+    {
+      name: "بنفسجي",
+      head: "#6b21a8",
+      headx: "#ffffff",
+      cell: "#f3e8ff",
+      cellx: "#000000",
+      bd: "#581c87",
+    },
+    {
+      name: "داكن",
+      head: "#111827",
+      headx: "#ffffff",
+      cell: "#d1d5db",
+      cellx: "#000000",
+      bd: "#000000",
+    },
+    {
+      name: "وردي",
+      head: "#9f1239",
+      headx: "#ffffff",
+      cell: "#ffe4e6",
+      cellx: "#000000",
+      bd: "#881337",
+    },
   ],
 };
-
-let subjects = {};
-let sections = ["azhar", "general"];
-let grades = {};
-let passPercent = 50;
-let currentType = "";
-let editIndex = -1;
-let deleteCallback = null;
-let activeMainTab = "azhar";
-let activeSubTab = "azhar-term1";
-
-const resultBox = document.getElementById("result");
-
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = String(text);
-  return div.innerHTML;
+var K = CONFIG.keys,
+  SCHEMA = CONFIG.schema,
+  YEARS = CONFIG.years,
+  ORD = CONFIG.ordinals,
+  STAGES = CONFIG.stages;
+var STAGE_KEYS = CONFIG.stageOrder,
+  DEFAULT_SECTIONS = CONFIG.sections,
+  PRESETS = CONFIG.presets;
+function $(s) {
+  return document.querySelector(s);
 }
-
-function saveToLocalStorage() {
-  localStorage.setItem("calculator_subjects", JSON.stringify(subjects));
-  localStorage.setItem("calculator_sections", JSON.stringify(sections));
-  localStorage.setItem("calculator_grades", JSON.stringify(grades));
-  localStorage.setItem("calculator_passPercent", passPercent);
-}
-
-function loadFromLocalStorage() {
-  const savedSubjects = localStorage.getItem("calculator_subjects");
-  const savedSections = localStorage.getItem("calculator_sections");
-  const savedGrades = localStorage.getItem("calculator_grades");
-  const savedPass = localStorage.getItem("calculator_passPercent");
-
-  subjects = savedSubjects
-    ? JSON.parse(savedSubjects)
-    : JSON.parse(JSON.stringify(defaultSubjects));
-  sections = savedSections ? JSON.parse(savedSections) : ["azhar", "general"];
-  grades = savedGrades ? JSON.parse(savedGrades) : {};
-  passPercent = savedPass ? parseInt(savedPass) || 50 : 50;
-
-  sections.forEach((sec) => {
-    if (!subjects[sec]) subjects[sec] = [];
-  });
-
-  Object.keys(grades).forEach((type) => {
-    Object.keys(grades[type]).forEach((idx) => {
-      const val = parseFloat(grades[type][idx]);
-      if (isNaN(val) || val < 0) {
-        delete grades[type][idx];
-      }
-    });
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[c];
   });
 }
-
-const THEME_ICONS = { light: "./images/moon.svg", dark: "./images/sun.svg" };
-
-function updateThemeIcon() {
-  const img = document.getElementById("themeIcon");
-  if (!img) return;
-  const isLight = document.documentElement.classList.contains("light-mode");
-  img.src = isLight ? THEME_ICONS.light : THEME_ICONS.dark;
+function icon(name, size) {
+  return (
+    '<img src="./images/' +
+    name +
+    '.svg" alt="" width="' +
+    (size || 20) +
+    '" height="' +
+    (size || 20) +
+    '">'
+  );
 }
 
-function applyTheme() {
-  if (localStorage.getItem("theme") === "light") {
-    document.documentElement.classList.add("light-mode");
-  } else {
-    document.documentElement.classList.remove("light-mode");
+/* ---------- Storage ---------- */
+function load(k, d) {
+  try {
+    var v = localStorage.getItem(k);
+    return v === null ? d : JSON.parse(v);
+  } catch (e) {
+    return d;
   }
-  updateThemeIcon();
 }
-
-function toggleTheme() {
-  if (document.documentElement.classList.contains("light-mode")) {
-    document.documentElement.classList.remove("light-mode");
-    localStorage.setItem("theme", "dark");
-  } else {
-    document.documentElement.classList.add("light-mode");
-    localStorage.setItem("theme", "light");
+function save(k, v) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {
+    console.error("Can't storge items");
   }
-  updateThemeIcon();
+}
+function drop(k) {
+  try {
+    localStorage.removeItem(k);
+  } catch (e) {}
 }
 
-function getSectionLabel(section) {
-  if (section === "azhar") return "الأزهر";
-  if (section === "general") return "العام";
-  return section;
+/* ---------- Defualt Syllabus ---------- */
+function S(name, max, basic, o) {
+  return Object.assign(
+    {
+      name: name,
+      max: max,
+      basic: basic !== false,
+      passOnly: false,
+      passPercent: null,
+      hasCoursework: false,
+      courseworkMax: 0,
+      examMax: 0,
+    },
+    o || {},
+  );
 }
-
-function renderMainTabs() {
-  const tabsContainer = document.getElementById("mainTabs");
-  tabsContainer.innerHTML = "";
-  sections.forEach((section) => {
-    const btn = document.createElement("button");
-    btn.className = "tab";
-    if (section === activeMainTab) btn.classList.add("active");
-    btn.textContent = getSectionLabel(section);
-    btn.onclick = () => {
-      switchMainTab(section);
-      checkInbutForResultBox();
-    };
-    tabsContainer.appendChild(btn);
+function PO(name, pct, max, basic) {
+  return S(name, max || 20, basic !== false, {
+    passOnly: true,
+    passPercent: pct,
   });
 }
 
-function switchMainTab(section) {
-  if (!sections.includes(section)) return;
-  activeMainTab = section;
-
-  document.querySelectorAll("#mainTabs .tab").forEach((tab) => {
-    tab.classList.toggle(
-      "active",
-      tab.textContent === getSectionLabel(section),
-    );
+function generalList(key) {
+  var st = key.replace(/\d/, ""),
+    n = Number(key.slice(-1));
+  if (st === "prim") {
+    if (n <= 3)
+      return [
+        S("اللغة العربية", 60),
+        S("اللغة الإنجليزية", 40),
+        S("الرياضيات", 40),
+        PO("التربية الدينية", 50, 20, false),
+        PO("التربية الفنية والموسيقية", 50, 20, false),
+      ];
+    return [
+      S("اللغة العربية", 60),
+      S("اللغة الإنجليزية", 40),
+      S("الرياضيات", 40),
+      S("العلوم", 30),
+      S("الدراسات الاجتماعية", 30),
+      PO("التربية الدينية", 50, 20, false),
+      PO("الحاسب الآلي", 50, 20, false),
+    ];
+  }
+  if (st === "prep")
+    return [
+      S("اللغة العربية", 60),
+      S("اللغة الإنجليزية", 60),
+      S("الرياضيات", 60),
+      S("العلوم", 60),
+      S("الدراسات الاجتماعية", 60),
+      S("اللغة الأجنبية الثانية", 20, false),
+      PO("التربية الدينية", 50, 20, false),
+      PO("الحاسب الآلي", 50, 20, false),
+    ];
+  if (key === "year1")
+    return [
+      S("اللغة العربية", 80),
+      S("اللغة الإنجليزية", 60),
+      S("اللغة الأجنبية الثانية", 40),
+      S("الرياضيات", 60),
+      S("العلوم المتكاملة", 60),
+      S("التاريخ", 40),
+      S("الجغرافيا", 40),
+      PO("التربية الدينية", 50, 20, false),
+      PO("التربية الوطنية", 50, 20, false),
+    ];
+  /* Sec 2 & 3 */
+  return [
+    S("اللغة العربية", 80),
+    S("اللغة الإنجليزية", 60),
+    S("اللغة الأجنبية الثانية", 40),
+    PO("التربية الدينية", 50, 20, false),
+    PO("التربية الوطنية", 50, 20, false),
+  ];
+}
+function azharList(key) {
+  var st = key.replace(/\d/, ""),
+    n = Number(key.slice(-1));
+  if (st === "prim") {
+    if (n <= 3)
+      return [
+        S("القرآن الكريم", 100),
+        S("التربية الإسلامية", 100),
+        S("اللغة العربية", 100),
+        S("اللغة الإنجليزية", 100),
+        S("الرياضيات", 100),
+      ];
+    return [
+      S("القرآن الكريم", 100),
+      S("اللغة العربية", 100),
+      S("التربية الدينية الاسلامية", 100),
+      S("اللغة الإنجليزية", 100),
+      S("الرياضيات", 100),
+      S("العلوم", 100),
+      S("الدراسات الاجتماعية", 100),
+      PO("تكنولوجيا المعلومات", 50, 100, false),
+    ];
+  }
+  if (st === "prep")
+    return [
+      S("القرآن الكريم", 30),
+      S("أصول الدين", 50),
+      S("الفقه", 25),
+      S("اللغة العربية", 50),
+      S("اللغة الإنجليزية", 20),
+      S("الرياضيات", 30),
+      S("العلوم", 20),
+      S("الدراسات الاجتماعية", 20),
+      S("الثقافة الاسلامية", 10, false),
+      PO("التربية الفنية", 50, 10, false),
+      PO("الحاسب الآلي", 50, 20, false),
+    ];
+  return [
+    S("القرآن الكريم", 40),
+    S("التفسير", 40),
+    S("الحديث الشريف", 40),
+    S("الفقه", 40),
+    S("التوحيد", 40),
+    S("النحو", 40),
+    S("الصرف", 40),
+    S("البلاغة", 40),
+    S("الأدب والمطالعة والنصوص", 40),
+    S("الإنشاء", 20),
+    S("اللغة الإنجليزية", 60),
+    S("الثقافة الإسلامية", 20, false),
+    PO("اللغة الأجنبية الثانية", 50, 20, false),
+  ];
+}
+function baccList() {
+  return [
+    S("اللغة العربية", 100),
+    S("اللغة الأجنبية الأولى", 100),
+    S("التاريخ", 100),
+    S("الرياضيات", 100),
+    S("العلوم المتكاملة", 100),
+    S("الفلسفة والمنطق", 100),
+    PO("التربية الدينية", 70, 50, false),
+    PO("اللغة الأجنبية الثانية", 50, 50, false),
+    PO("البرمجة والذكاء الاصطناعي", 50, 50, false),
+  ];
+}
+function isCustom(id) {
+  return DEFAULT_SECTIONS.indexOf(id) === -1;
+}
+function allowedYears(id) {
+  return id === "baccalaureate" ? ["year1"] : isCustom(id) ? [] : YEARS;
+}
+function buildSection(id) {
+  if (isCustom(id)) return [];
+  var out = {};
+  allowedYears(id).forEach(function (k) {
+    out[k] =
+      id === "azhar"
+        ? azharList(k)
+        : id === "general"
+          ? generalList(k)
+          : baccList();
   });
-
-  const tabContents = document.getElementById("tabContents");
-  tabContents.innerHTML = "";
-
-  if (section === "azhar") {
-    const subTabsDiv = document.createElement("div");
-    subTabsDiv.className = "sub-tabs";
-
-    const subKeys = ["azhar-term1", "azhar-allYear"];
-    const subNames = ["الفصل الدراسي (الأول أو الثاني)", "السنة الكاملة"];
-
-    subKeys.forEach((key, idx) => {
-      const subBtn = document.createElement("button");
-      subBtn.className = "sub-tab";
-      if (idx === 0) subBtn.classList.add("active");
-      subBtn.textContent = subNames[idx];
-      subBtn.onclick = () => switchSubTab(key);
-      subTabsDiv.appendChild(subBtn);
-    });
-    tabContents.appendChild(subTabsDiv);
-
-    subKeys.forEach((key, idx) => {
-      const contentDiv = document.createElement("div");
-      contentDiv.id = key;
-      contentDiv.className = "sub-tab-content";
-      if (idx === 0) contentDiv.classList.add("active");
-
-      const subjectsDiv = document.createElement("div");
-      subjectsDiv.id = key + "-subjects";
-      contentDiv.appendChild(subjectsDiv);
-
-      const addBtn = document.createElement("button");
-      addBtn.className = "add-btn";
-      addBtn.textContent = "إضافة مادة";
-      addBtn.onclick = () => openModal(key);
-      contentDiv.appendChild(addBtn);
-
-      tabContents.appendChild(contentDiv);
-    });
-
-    activeSubTab = "azhar-term1";
-    renderSubjects(activeSubTab);
-  } else {
-    const contentDiv = document.createElement("div");
-    contentDiv.id = section;
-    contentDiv.className = "tab-content active";
-
-    const subjectsDiv = document.createElement("div");
-    subjectsDiv.id = section + "-subjects";
-    contentDiv.appendChild(subjectsDiv);
-
-    const addBtn = document.createElement("button");
-    addBtn.className = "add-btn";
-    addBtn.textContent = "إضافة مادة";
-    addBtn.onclick = () => openModal(section);
-    contentDiv.appendChild(addBtn);
-
-    tabContents.appendChild(contentDiv);
-
-    activeSubTab = section;
-    renderSubjects(section);
-  }
+  return out;
 }
 
-function switchSubTab(subKey) {
-  activeSubTab = subKey;
-  const labels = {
-    "azhar-term1": "الفصل الدراسي (الأول أو الثاني)",
-    "azhar-allYear": "السنة الكاملة",
-  };
-
-  document.querySelectorAll(".sub-tab").forEach((btn) => {
-    btn.classList.toggle("active", btn.textContent === labels[subKey]);
-  });
-
-  document
-    .querySelectorAll(".sub-tab-content")
-    .forEach((c) => c.classList.remove("active"));
-  const content = document.getElementById(subKey);
-  if (content) content.classList.add("active");
-
-  renderSubjects(subKey);
-  checkInbutForResultBox();
-}
-
-function renderSubjects(type) {
-  const container = document.getElementById(type + "-subjects");
-  if (!container) return;
-  container.innerHTML = "";
-  const items = subjects[type] || [];
-
-  items.forEach((subject, index) => {
-    const savedValue =
-      grades[type] && grades[type][index] !== undefined
-        ? grades[type][index]
-        : "";
-
-    const div = document.createElement("div");
-    div.className = "input-group";
-    div.innerHTML = `
-            <label for="${type}-${index}">${escapeHtml(subject.name)}:</label>
-            <input type="number" id="${type}-${index}" placeholder="من ${subject.max}" max="${subject.max}" min="0" step="any" value="${savedValue}"
-                   oninput="validateInput(this, ${subject.max}); saveGrade('${type}', ${index}, this.value)">
-            <div class="btn-group">
-                <button class="edit-btn" onclick="openEditModal('${type}', ${index})"><img src="images/marker.svg" alt="تعديل"/></button>
-                <button class="delete-btn" onclick="confirmDelete('${type}', ${index})"><img src="images/trash-can.svg" alt="حذف"/></button>
-            </div>
-        `;
-    container.appendChild(div);
-
-    if (savedValue !== "")
-      updateRowStatus(type, index, savedValue, subject.max);
-  });
-}
-
-function saveGrade(type, index, value) {
-  if (!grades[type]) grades[type] = {};
-
-  if (value === "" || isNaN(parseFloat(value))) {
-    delete grades[type][index];
-    localStorage.setItem("calculator_grades", JSON.stringify(grades));
-    return;
-  }
-
-  let val = parseFloat(value);
-  const subject = subjects[type][index];
-  if (!subject) return;
-
-  if (val < 0) val = 0;
-  if (val > subject.max) val = subject.max;
-
-  grades[type][index] = val;
-  localStorage.setItem("calculator_grades", JSON.stringify(grades));
-
-  updateRowStatus(type, index, val, subject.max);
-}
-
-function updateRowStatus(type, index, value, max) {
-  const val = parseFloat(value);
-  const input = document.getElementById(`${type}-${index}`);
-  if (!input) return;
-
-  const row = input.closest(".input-group");
-  if (isNaN(val) || max <= 0) {
-    row.classList.remove("pass", "fail");
-    return;
-  }
-
-  const percent = (val / max) * 100;
-  if (percent >= passPercent) {
-    row.classList.add("pass");
-    row.classList.remove("fail");
-  } else {
-    row.classList.add("fail");
-    row.classList.remove("pass");
-  }
-}
-
-function validateInput(input, max) {
-  if (input.value === "") return;
-  const value = parseFloat(input.value);
-  if (isNaN(value)) return;
-
-  if (value < 0) {
-    showAlert("لا يمكن أن تكون الدرجة سالبة");
-    input.value = 0;
-    return;
-  }
-
-  if (value > max) {
-    showAlert(`الدرجة لا تزيد عن ${max}`);
-    input.value = max;
-  }
-}
-
-function openModal(type) {
-  if (!subjects[type]) return;
-  currentType = type;
-  editIndex = -1;
-  document.getElementById("modal-title").textContent = "إضافة مادة";
-  document.getElementById("subject-name").value = "";
-  document.getElementById("subject-max").value = "";
-  document.getElementById("modal").classList.add("active");
-}
-
-function openEditModal(type, index) {
-  if (!subjects[type] || !subjects[type][index]) return;
-  currentType = type;
-  editIndex = index;
-  document.getElementById("modal-title").textContent = "تعديل مادة";
-  document.getElementById("subject-name").value = subjects[type][index].name;
-  document.getElementById("subject-max").value = subjects[type][index].max;
-  document.getElementById("modal").classList.add("active");
-}
-
-function closeModal() {
-  document.getElementById("modal").classList.remove("active");
-}
-
-function saveSubject() {
-  const name = document.getElementById("subject-name").value.trim();
-  const rawMax = document.getElementById("subject-max").value;
-  const max = parseFloat(rawMax);
-
-  if (!name) {
-    showAlert("يرجى إدخال اسم المادة");
-    return;
-  }
-  if (rawMax === "" || isNaN(max)) {
-    showAlert("يرجى إدخال الدرجة الكاملة للمادة");
-    return;
-  }
-  if (max <= 0) {
-    showAlert("يجب أن تكون الدرجة الكاملة أكبر من صفر");
-    return;
-  }
-  if (max > 10000) {
-    showAlert("الدرجة الكاملة أكبر من الحد المعقول");
-    return;
-  }
-
-  const list = subjects[currentType] || [];
-
-  if (editIndex === -1 && list.some((s) => s.name === name)) {
-    showAlert("توجد مادة بنفس الاسم في هذا القسم");
-    return;
-  }
-
-  if (editIndex === -1) {
-    subjects[currentType].push({ name, max });
-  } else {
-    subjects[currentType][editIndex] = { name, max };
-  }
-
-  if (grades[currentType]) {
-    Object.keys(grades[currentType]).forEach((idx) => {
-      const subj = subjects[currentType][idx];
-      if (subj && grades[currentType][idx] > subj.max)
-        grades[currentType][idx] = subj.max;
-    });
-  }
-
-  saveToLocalStorage();
-  renderSubjects(currentType);
-  closeModal();
-}
-
-function confirmDelete(type, index) {
-  if (!subjects[type] || !subjects[type][index]) return;
-
-  document.getElementById("confirmMessage").textContent =
-    `هل أنت متأكد من حذف مادة "${subjects[type][index].name}"؟`;
-  document.getElementById("confirmModal").classList.add("active");
-
-  deleteCallback = () => {
-    subjects[type].splice(index, 1);
-    if (grades[type]) {
-      const newGrades = {};
-      Object.keys(grades[type])
-        .map(Number)
-        .sort((a, b) => a - b)
-        .forEach((k) => {
-          if (k !== index) {
-            const newIndex = k > index ? k - 1 : k;
-            newGrades[newIndex] = grades[type][k];
-          }
-        });
-      grades[type] = newGrades;
-    }
-    saveToLocalStorage();
-    renderSubjects(type);
-    closeConfirmModal();
-  };
-}
-
-function closeConfirmModal() {
-  document.getElementById("confirmModal").classList.remove("active");
-  deleteCallback = null;
-}
-
-document.getElementById("confirmYes").onclick = () => {
-  if (deleteCallback) deleteCallback();
-};
-document.getElementById("confirmNo").onclick = closeConfirmModal;
-
-function showAlert(message) {
-  document.getElementById("alertMessage").textContent = message;
-  document.getElementById("alertModal").classList.add("active");
-}
-
-function closeAlertModal() {
-  document.getElementById("alertModal").classList.remove("active");
-}
-
-function openSettingsModal() {
-  document.getElementById("passPercentInput").value = passPercent;
-  renderSettingsSections();
-  document.getElementById("settingsModal").classList.add("active");
-}
-
-function closeSettingsModal() {
-  document.getElementById("settingsModal").classList.remove("active");
-}
-
-function openHelpModal() {
-  document.getElementById("helpModal").classList.add("active");
-}
-
-function closeHelpModal() {
-  document.getElementById("helpModal").classList.remove("active");
-}
-
-function renderSettingsSections() {
-  const list = document.getElementById("settingsSectionsList");
-  list.innerHTML = "";
-
-  sections.forEach((sec) => {
-    const div = document.createElement("div");
-    div.className = "section-item";
-    const isDefault = sec === "azhar" || sec === "general";
-
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = getSectionLabel(sec);
-    div.appendChild(nameSpan);
-
-    if (isDefault) {
-      const badge = document.createElement("span");
-      badge.style.fontSize = "12px";
-      badge.textContent = "افتراضي";
-      div.appendChild(badge);
-    } else {
-      const btn = document.createElement("button");
-      btn.className = "delete-btn";
-      btn.innerHTML = '<img src="images/trash-can.svg" alt="حذف"/>';
-      btn.onclick = () => deleteSectionFromSettings(sec);
-      div.appendChild(btn);
-    }
-    list.appendChild(div);
-  });
-}
-
-function addSectionFromSettings() {
-  const input = document.getElementById("newSectionInput");
-  const name = input.value.trim();
-
-  if (!name) {
-    showAlert("يرجى إدخال اسم القسم");
-    return;
-  }
-  if (name.length > 40) {
-    showAlert("اسم القسم طويل جدًا");
-    return;
-  }
+/* ---------- Status ---------- */
+if (load(K.schema, 0) !== SCHEMA) {
+  drop(K.sub);
+  drop(K.gr);
+  save(K.schema, SCHEMA);
+} /* ---------- Load old data ---------- */
+var sections = load(K.sec, null);
+if (!Array.isArray(sections) || !sections.length)
+  sections = DEFAULT_SECTIONS.slice();
+var subjects = load(K.sub, null) || {};
+sections.forEach(function (id) {
   if (
-    sections.includes(name) ||
-    sections.some((s) => getSectionLabel(s) === name)
-  ) {
-    showAlert("هذا القسم موجود بالفعل");
-    return;
-  }
+    isCustom(id)
+      ? !Array.isArray(subjects[id])
+      : !subjects[id] || Array.isArray(subjects[id])
+  )
+    subjects[id] = buildSection(id);
+  allowedYears(id).forEach(function (k) {
+    if (!Array.isArray(subjects[id][k]))
+      subjects[id][k] =
+        id === "azhar"
+          ? azharList(k)
+          : id === "general"
+            ? generalList(k)
+            : baccList();
+  });
+});
+var grades = load(K.gr, {});
+var passPercent = Number(load(K.pp, CONFIG.defaultPassPercent));
+if (!isFinite(passPercent)) passPercent = CONFIG.defaultPassPercent;
+var activeTab = load(K.tab, sections[0]);
+if (sections.indexOf(activeTab) === -1) activeTab = sections[0];
+var activeYear = load(K.yr, "year1");
+if (YEARS.indexOf(activeYear) === -1) activeYear = "year1";
+if (!isCustom(activeTab) && allowedYears(activeTab).indexOf(activeYear) === -1)
+  activeYear = allowedYears(activeTab)[0];
+var autoSave = load(K.auto, true);
+var tableColors = normalizeColors(load(K.colors, null));
+var backup = null;
 
-  sections.push(name);
-  subjects[name] = [];
-  input.value = "";
-  renderSettingsSections();
+function persistAll() {
+  save(K.sub, subjects);
+  save(K.sec, sections);
+  save(K.gr, grades);
+  save(K.pp, passPercent);
+  save(K.tab, activeTab);
+  save(K.yr, activeYear);
+}
+function sectionLabel(id) {
+  return CONFIG.sectionLabels[id] || id;
+}
+function yearLabel(k) {
+  var st = k.replace(/\d/, "");
+  return "الصف " + ORD[Number(k.slice(-1)) - 1] + " " + STAGES[st].word;
+}
+function curList() {
+  return isCustom(activeTab)
+    ? subjects[activeTab]
+    : subjects[activeTab][activeYear];
+}
+function gKey() {
+  return activeTab + "-" + (isCustom(activeTab) ? "flat" : activeYear);
+}
+function getGrades() {
+  if (!grades[gKey()]) grades[gKey()] = [];
+  return grades[gKey()];
+}
+function placeLabel() {
+  return isCustom(activeTab)
+    ? sectionLabel(activeTab)
+    : sectionLabel(activeTab) + " - " + yearLabel(activeYear);
 }
 
-function deleteSectionFromSettings(section) {
-  if (section === "azhar" || section === "general") return;
-
-  sections = sections.filter((s) => s !== section);
-  delete subjects[section];
-  delete grades[section];
-  renderSettingsSections();
-
-  if (activeMainTab === section) {
-    activeMainTab = sections[0] || "azhar";
-    switchMainTab(activeMainTab);
-  }
+/* ---------- UI Tools ---------- */
+/* ---------- Modals Layers: modal < pick < dialog ---------- */
+var LAYERS = {
+  modal: ["#overlay", "#modal"],
+  pick: ["#pickOverlay", "#pick"],
+  dialog: ["#dialogOverlay", "#dialog"],
+};
+var dialogBackdropCloses = true;
+function openLayer(name, html) {
+  $(LAYERS[name][1]).innerHTML = html;
+  $(LAYERS[name][0]).hidden = false;
+  var f = $(LAYERS[name][1]).querySelector("input,button");
+  if (f) f.focus();
+}
+function closeLayer(name) {
+  $(LAYERS[name][0]).hidden = true;
+  $(LAYERS[name][1]).innerHTML = "";
+}
+function layerOpen(name) {
+  return !$(LAYERS[name][0]).hidden;
+}
+function openModal(html) {
+  openLayer("modal", html);
+}
+function closeModal() {
+  closeLayer("modal");
 }
 
-function saveSettings() {
-  const raw = document.getElementById("passPercentInput").value;
-  const newPass = parseInt(raw, 10);
-
-  if (raw === "" || isNaN(newPass)) {
-    showAlert("يرجى إدخال نسبة نجاح صالحة");
-    return;
-  }
-  if (newPass < 0 || newPass > 100) {
-    showAlert("يجب أن تكون نسبة النجاح بين 0 و 100");
-    return;
-  }
-
-  passPercent = newPass;
-  saveToLocalStorage();
-  renderMainTabs();
-  switchMainTab(activeMainTab);
-  closeSettingsModal();
-  renderSubjects(activeSubTab);
+/* ---------- Fast Notification For Instantaneus Input Alarming ---------- */
+var toastTimer;
+function toast(msg) {
+  var t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    t.hidden = true;
+  }, CONFIG.toastMs);
+}
+function notify(msg) {
+  dialogBackdropCloses = true;
+  openLayer(
+    "dialog",
+    "<h3>تنبيه</h3><p>" +
+      esc(msg) +
+      '</p><div class="actions"><button class="btn" type="button" data-close>حسناً</button></div>',
+  );
+}
+function confirmBox(msg, onYes, yesLabel) {
+  dialogBackdropCloses = false;
+  openLayer(
+    "dialog",
+    "<h3>تأكيد</h3><p>" +
+      esc(msg) +
+      '</p><div class="actions"><button class="btn danger" type="button" id="dYes">' +
+      (yesLabel || "تأكيد") +
+      '</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>',
+  );
+  $("#dYes").addEventListener("click", function () {
+    closeLayer("dialog");
+    onYes();
+  });
+}
+function num(v) {
+  if (v === "" || v === null || v === undefined) return null;
+  var n = Number(v);
+  return isFinite(n) ? n : null;
+}
+function fmt(n) {
+  return (Math.round(n * 100) / 100).toLocaleString("ar-EG");
 }
 
-function validateAllGrades(type) {
-  const items = subjects[type] || [];
-  const missing = [];
-  const invalid = [];
+/* ---------- Show ---------- */
+function renderTabs() {
+  $("#mainTabs").innerHTML = sections
+    .map(function (id) {
+      return (
+        '<button class="tab" role="tab" type="button" data-sec="' +
+        esc(id) +
+        '" aria-selected="' +
+        (id === activeTab) +
+        '">' +
+        esc(sectionLabel(id)) +
+        "</button>"
+      );
+    })
+    .join("");
+}
+function renderContext() {
+  $("#ctxText").textContent = placeLabel();
+  $("#changeYearBtn").hidden = isCustom(activeTab);
+}
+function subjectPass(s) {
+  return s.passPercent !== null && s.passPercent !== undefined
+    ? s.passPercent
+    : s.passOnly
+      ? CONFIG.passOnlyPercent
+      : passPercent;
+}
+function obtained(i) {
+  var s = curList()[i],
+    g = getGrades()[i];
+  if (s.hasCoursework)
+    return g &&
+      typeof g === "object" &&
+      num(g.coursework) !== null &&
+      num(g.exam) !== null
+      ? g.coursework + g.exam
+      : null;
+  return typeof g === "number" ? g : null;
+}
+function renderSubjects() {
+  var list = curList(),
+    g = getGrades(),
+    html = "";
+  if (!list.length)
+    html =
+      '<p class="empty">لا توجد مواد في هذا ' +
+      (isCustom(activeTab) ? "القسم" : "الصف") +
+      " حتى الآن. أضف مادة للبدء.</p>";
+  list.forEach(function (s, i) {
+    var hints = [];
+    if (s.passOnly)
+      hints.push(
+        "مادة نجاح ورسوب فقط (النجاح " +
+          subjectPass(s) +
+          "%)، لا تدخل في المجموع",
+      );
+    if (s.hasCoursework) hints.push("تتضمن أعمال السنة");
+    var inputs;
+    if (s.hasCoursework) {
+      var v = g[i] && typeof g[i] === "object" ? g[i] : {};
+      inputs =
+        '<input type="number" inputmode="decimal" min="0" max="' +
+        s.courseworkMax +
+        '" step="any" placeholder="الأعمال من ' +
+        s.courseworkMax +
+        '" aria-label="أعمال السنة" data-i="' +
+        i +
+        '" data-p="coursework" value="' +
+        (v.coursework === null || v.coursework === undefined
+          ? ""
+          : v.coursework) +
+        '">' +
+        '<input type="number" inputmode="decimal" min="0" max="' +
+        s.examMax +
+        '" step="any" placeholder="الامتحان من ' +
+        s.examMax +
+        '" aria-label="الامتحان" data-i="' +
+        i +
+        '" data-p="exam" value="' +
+        (v.exam === null || v.exam === undefined ? "" : v.exam) +
+        '">';
+    } else {
+      inputs =
+        '<input type="number" inputmode="decimal" min="0" max="' +
+        s.max +
+        '" step="any" placeholder="من ' +
+        s.max +
+        '" aria-label="درجة ' +
+        esc(s.name) +
+        '" data-i="' +
+        i +
+        '" data-p="v" value="' +
+        (typeof g[i] === "number" ? g[i] : "") +
+        '">';
+    }
+    var del = s.basic
+      ? '<button class="mini" type="button" disabled aria-label="مادة أساسية لا يمكن حذفها">' +
+        icon("lock") +
+        "</button>"
+      : '<button class="mini" type="button" data-act="del" data-i="' +
+        i +
+        '" aria-label="حذف">' +
+        icon("trash-can") +
+        "</button>";
+    html +=
+      '<div class="row" id="row-' +
+      i +
+      '"><div class="lbl">' +
+      esc(s.name) +
+      " (" +
+      s.max +
+      ")" +
+      (hints.length ? "<small>" + esc(hints.join(" - ")) + "</small>" : "") +
+      "</div>" +
+      '<div class="inputs">' +
+      inputs +
+      '</div><div class="acts"><button class="mini" type="button" data-act="edit" data-i="' +
+      i +
+      '" aria-label="تعديل">' +
+      icon("marker") +
+      "</button>" +
+      del +
+      "</div></div>";
+  });
+  html +=
+    '<div class="toolbar"><button class="btn" type="button" data-act="calc">احسب النسبة</button><button class="btn ghost" type="button" data-act="add">' +
+    icon("add") +
+    "إضافة مادة</button>" +
+    (list.length
+      ? '<button class="btn ghost" type="button" data-act="clear">مسح الدرجات</button>'
+      : "") +
+    "</div>";
+  $("#subjectsBox").innerHTML = html;
+  list.forEach(function (_, i) {
+    colorRow(i);
+  });
+}
+function colorRow(i) {
+  var row = $("#row-" + i);
+  if (!row) return;
+  var s = curList()[i],
+    o = obtained(i);
+  row.classList.remove("ok");
+  row.classList.remove("fail");
+  if (o !== null && s.max > 0)
+    row.classList.add((o / s.max) * 100 >= subjectPass(s) ? "ok" : "fail");
+}
 
-  items.forEach((subject, index) => {
-    const stored = grades[type] ? grades[type][index] : undefined;
-    if (stored === undefined || stored === null || stored === "") {
-      missing.push(subject.name);
+/* ---------- Calculation ---------- */
+function compute() {
+  var missing = [],
+    failed = [],
+    total = 0,
+    max = 0;
+  curList().forEach(function (s, i) {
+    var o = obtained(i);
+    if (o === null) {
+      missing.push(s.name);
       return;
     }
-    const val = parseFloat(stored);
-    if (isNaN(val) || val < 0 || val > subject.max) invalid.push(subject.name);
+    if (s.passOnly) {
+      if ((o / s.max) * 100 < subjectPass(s)) failed.push(s.name);
+      return;
+    }
+    total += o;
+    max += s.max;
   });
-
   return {
-    valid: missing.length === 0 && invalid.length === 0,
-    missing,
-    invalid,
+    missing: missing,
+    failed: failed,
+    total: total,
+    max: max,
+    pct: max ? (total / max) * 100 : 0,
+    empty: !curList().length,
   };
 }
-
-function calculate() {
-  const type = activeSubTab;
-  const items = subjects[type] || [];
-
-  if (items.length === 0) {
-    showAlert("لا توجد مواد مسجلة لحساب نسبتها");
+function estimate(p) {
+  return p >= 90
+    ? "ممتاز"
+    : p >= 75
+      ? "جيد جداً"
+      : p >= 50
+        ? "مقبول"
+        : "حاول مرة أخرى";
+}
+function updateResult(force) {
+  var r = compute(),
+    box = $("#result");
+  if (
+    r.empty ||
+    (r.missing.length && !force) ||
+    (!r.missing.length && !r.max && !force)
+  ) {
+    box.hidden = true;
     return;
   }
-
-  const check = validateAllGrades(type);
-
-  if (check.missing.length > 0) {
-    showAlert(
-      `يجب إدخال جميع الدرجات قبل الحساب.\nالمواد الناقصة: ${check.missing.join("، ")}`,
-    );
-    resultBox.style.display = "none";
+  box.hidden = false;
+  if (r.missing.length) {
+    $("#resTotal").textContent = "غير مكتمل";
+    $("#resMsg").textContent = "أدخل درجات جميع المواد أولاً";
+    $("#resBar").style.width = "0";
+    $("#resNote").textContent = "المواد الناقصة: " + r.missing.join("، ");
     return;
   }
-
-  if (check.invalid.length > 0) {
-    showAlert(`توجد قيم غير صالحة في: ${check.invalid.join("، ")}`);
-    resultBox.style.display = "none";
-    return;
-  }
-
-  let totalObtained = 0;
-  let totalMax = 0;
-
-  items.forEach((subject, index) => {
-    totalObtained += parseFloat(grades[type][index]);
-    totalMax += subject.max;
-  });
-
-  if (totalMax === 0) {
-    showAlert("لا يمكن حساب النسبة دون درجات كاملة");
-    return;
-  }
-
-  const percentage = (totalObtained / totalMax) * 100;
-
-  document.getElementById("result").style.display = "block";
-  document.getElementById("result-text").textContent =
-    `مجموعك: ${totalObtained.toFixed(1)} من ${totalMax.toFixed(1)} = ${percentage.toFixed(2)}%`;
-
-  let gradeMsg = "";
-  if (percentage >= 90) gradeMsg = "ممتاز";
-  else if (percentage >= 75) gradeMsg = "جيد جداً";
-  else if (percentage >= 50) gradeMsg = "مقبول";
-  else gradeMsg = "حاول مرة أخرى، تقدر أفضل";
-
-  document.getElementById("grade-message").textContent = gradeMsg;
-  document.getElementById("progress-fill").style.width =
-    Math.min(percentage, 100) + "%";
+  $("#resTotal").textContent =
+    fmt(r.total) + " من " + fmt(r.max) + " = " + fmt(r.pct) + "%";
+  $("#resMsg").textContent = estimate(r.pct);
+  $("#resBar").style.width = Math.min(100, r.pct) + "%";
+  $("#resNote").textContent = r.failed.length
+    ? "لم تحقق حد النجاح في: " + r.failed.join("، ")
+    : "";
 }
 
-function checkInbutForResultBox() {
-  const type = activeSubTab;
-  const items = subjects[type] || [];
-
-  if (items.length === 0) {
-    resultBox.style.display = "none";
-    return;
+/* ---------- Marks Input ---------- */
+function onInput(e) {
+  var el = e.target;
+  if (!el.matches || !el.matches("input[data-i]")) return;
+  var i = Number(el.getAttribute("data-i")),
+    s = curList()[i],
+    p = el.getAttribute("data-p");
+  var lim =
+    p === "coursework" ? s.courseworkMax : p === "exam" ? s.examMax : s.max;
+  var v = num(el.value);
+  if (v !== null && v < 0) {
+    toast("لا يمكن إدخال قيمة سالبة.");
+    v = null;
+    el.value = "";
   }
-
-  const check = validateAllGrades(type);
-
-  if (check.missing.length > 0 || check.invalid.length > 0) {
-    resultBox.style.display = "none";
+  if (v !== null && v > lim) {
+    toast("الدرجة القصوى لهذا الحقل هي " + lim + ".");
+    v = lim;
+    el.value = lim;
+  }
+  var g = getGrades();
+  if (p === "v") {
+    g[i] = v;
   } else {
-    resultBox.style.display = "block";
-    calculate();
+    var o = g[i] && typeof g[i] === "object" ? g[i] : {};
+    o[p] = v;
+    g[i] = o;
   }
+  save(K.gr, grades);
+  colorRow(i);
+  updateResult(false);
 }
 
-function renderTableOnly() {
-  const container = document.getElementById("tablePrintArea");
-  if (!container) return;
-  container.innerHTML = "";
-
-  const type = activeSubTab;
-  const items = subjects[type] || [];
-  if (items.length === 0) return;
-
-  const chunkSize = 6;
-  for (let i = 0; i < items.length; i += chunkSize) {
-    const chunk = items.slice(i, i + chunkSize);
-    const table = document.createElement("table");
-    table.className = "grades-table";
-
-    let head = "<tr>",
-      gRow = "<tr>",
-      mRow = "<tr>";
-
-    chunk.forEach((s, idx) => {
-      const real = i + idx;
-      const v =
-        grades[type] && grades[type][real] !== undefined
-          ? grades[type][real]
-          : "-";
-      head += `<th>${escapeHtml(s.name)}</th>`;
-      gRow += `<td>${v}</td>`;
-      mRow += `<td>${s.max}</td>`;
+/* ---------- Subject Modal ---------- */
+function subjectModal(i) {
+  var isNew = i === null,
+    s = isNew ? S("", 100, false) : curList()[i];
+  openModal(
+    "<h3>" +
+      (isNew ? "إضافة مادة" : "تعديل المادة") +
+      "</h3>" +
+      '<div class="field"><label for="fName">اسم المادة</label><input id="fName" type="text" value="' +
+      esc(s.name) +
+      '"' +
+      (s.basic ? " disabled" : "") +
+      "></div>" +
+      '<div class="field"><label for="fMax">الدرجة العظمى</label><input id="fMax" type="number" min="1" step="any" value="' +
+      s.max +
+      '"></div>' +
+      '<div class="field"><label for="fPass">نسبة النجاح % (اتركها فارغة لاستخدام العامة)</label><input id="fPass" type="number" min="0" max="100" step="any" value="' +
+      (s.passPercent === null ? "" : s.passPercent) +
+      '"></div>' +
+      '<div class="field"><label for="fPO">مادة نجاح ورسوب فقط (لا تدخل في المجموع)</label><input id="fPO" type="checkbox"' +
+      (s.passOnly ? " checked" : "") +
+      "></div>" +
+      '<div class="field"><label for="fCW">تتضمن أعمال السنة</label><input id="fCW" type="checkbox"' +
+      (s.hasCoursework ? " checked" : "") +
+      "></div>" +
+      '<div class="field cw"' +
+      (s.hasCoursework ? "" : " hidden") +
+      '><label for="fCWM">درجة أعمال السنة</label><input id="fCWM" type="number" min="0" step="any" value="' +
+      (s.courseworkMax || "") +
+      '"></div>' +
+      '<div class="field cw"' +
+      (s.hasCoursework ? "" : " hidden") +
+      '><label for="fEXM">درجة الامتحان</label><input id="fEXM" type="number" min="0" step="any" value="' +
+      (s.examMax || "") +
+      '"></div>' +
+      '<div class="actions"><button class="btn" type="button" id="saveSubj">حفظ</button><button class="btn ghost" type="button" data-close>إلغاء</button></div>',
+  );
+  $("#fCW").addEventListener("change", function (e) {
+    var d = document.querySelectorAll(".modal .cw");
+    for (var n = 0; n < d.length; n++) d[n].hidden = !e.target.checked;
+  });
+  $("#saveSubj").addEventListener("click", function () {
+    var name = $("#fName").value.replace(/^\s+|\s+$/g, ""),
+      max = num($("#fMax").value),
+      pp = num($("#fPass").value),
+      cw = $("#fCW").checked,
+      cwm = 0,
+      exm = 0;
+    if (!name) return notify("يرجى إدخال اسم المادة.");
+    if (max === null || max <= 0)
+      return notify("يرجى إدخال درجة عظمى صحيحة أكبر من صفر.");
+    if (pp !== null && (pp < 0 || pp > 100))
+      return notify("نسبة النجاح يجب أن تكون بين 0 و100.");
+    if (cw) {
+      cwm = num($("#fCWM").value);
+      exm = num($("#fEXM").value);
+      if (cwm === null || exm === null || cwm <= 0 || exm <= 0)
+        return notify("أدخل درجتي أعمال السنة والامتحان بقيمة أكبر من صفر.");
+      if (Math.abs(cwm + exm - max) > 1e-9)
+        return notify(
+          "مجموع أعمال السنة والامتحان يجب أن يساوي الدرجة العظمى.",
+        );
+    }
+    var upd = Object.assign({}, s, {
+      name: name,
+      max: max,
+      passPercent: pp,
+      passOnly: $("#fPO").checked,
+      hasCoursework: cw,
+      courseworkMax: cwm,
+      examMax: exm,
     });
+    if (isNew) {
+      curList().push(upd);
+    } else {
+      if (s.hasCoursework !== cw || s.max !== max) getGrades()[i] = null;
+      curList()[i] = upd;
+    }
+    persistAll();
+    closeModal();
+    renderSubjects();
+    updateResult(false);
+  });
+}
+function deleteSubject(i) {
+  var s = curList()[i];
+  if (s.basic) return;
+  confirmBox(
+    "هل تريد حذف مادة «" + s.name + "»؟",
+    function () {
+      curList().splice(i, 1);
+      getGrades().splice(i, 1);
+      persistAll();
+      renderSubjects();
+      updateResult(false);
+    },
+    "حذف",
+  );
+}
 
-    table.innerHTML = `<thead>${head}</thead><tbody>${gRow}${mRow}</tbody>`;
-    container.appendChild(table);
+/* ---------- Modal Of Grades Choice ---------- */
+function stagesFor(secId) {
+  return STAGE_KEYS.filter(function (st) {
+    return allowedYears(secId).some(function (k) {
+      return k.indexOf(st) === 0;
+    });
+  });
+}
+function pickButtons(items, attr, labelFn) {
+  return items
+    .map(function (k) {
+      return (
+        '<button class="btn" type="button" ' +
+        attr +
+        '="' +
+        k +
+        '">' +
+        labelFn(k) +
+        "</button>"
+      );
+    })
+    .join("");
+}
+function yearModal(secId, stage) {
+  var stages = stagesFor(secId),
+    single = stages.length === 1;
+  if (!stage && single) stage = stages[0];
+  if (!stage) {
+    openLayer(
+      "pick",
+      "<h3>اختر المرحلة - " +
+        esc(sectionLabel(secId)) +
+        '</h3><div class="choices">' +
+        pickButtons(stages, "data-stage", function (k) {
+          return STAGES[k].label;
+        }) +
+        '</div><div class="actions"><button class="btn ghost" type="button" data-close>إلغاء</button></div>',
+    );
+  } else {
+    var ys = allowedYears(secId).filter(function (k) {
+      return k.indexOf(stage) === 0;
+    });
+    openLayer(
+      "pick",
+      "<h3>اختر الصف - " +
+        esc(sectionLabel(secId)) +
+        '</h3><div class="choices">' +
+        pickButtons(ys, "data-year", yearLabel) +
+        '</div><div class="actions">' +
+        (single
+          ? ""
+          : '<button class="btn ghost" type="button" data-back>رجوع</button>') +
+        '<button class="btn ghost" type="button" data-close>إلغاء</button></div>',
+    );
   }
+  var m = $("#pick"),
+    i,
+    b;
+  b = m.querySelectorAll("[data-stage]");
+  for (i = 0; i < b.length; i++)
+    b[i].addEventListener("click", function (e) {
+      yearModal(secId, e.currentTarget.getAttribute("data-stage"));
+    });
+  b = m.querySelectorAll("[data-year]");
+  for (i = 0; i < b.length; i++)
+    b[i].addEventListener("click", function (e) {
+      activeTab = secId;
+      activeYear = e.currentTarget.getAttribute("data-year");
+      save(K.tab, activeTab);
+      save(K.yr, activeYear);
+      closeLayer("pick");
+      renderAll();
+      refreshSettingsYear();
+    });
+  var back = m.querySelector("[data-back]");
+  if (back)
+    back.addEventListener("click", function () {
+      yearModal(secId);
+    });
+}
+function selectSection(id) {
+  if (id === activeTab) return;
+  if (isCustom(id)) {
+    activeTab = id;
+    save(K.tab, activeTab);
+    renderAll();
+  } else yearModal(id);
+}
 
-  let tot = 0,
-    totMax = 0;
-  items.forEach((s, idx) => {
-    if (grades[type] && grades[type][idx] !== undefined) {
-      const v = parseFloat(grades[type][idx]);
-      if (!isNaN(v)) {
-        tot += v;
-        totMax += s.max;
-      }
+/* ---------- Table Colors ---------- */
+function readable(hex) {
+  var h = String(hex).replace("#", "");
+  if (h.length === 3)
+    h =
+      h.charAt(0) +
+      h.charAt(0) +
+      h.charAt(1) +
+      h.charAt(1) +
+      h.charAt(2) +
+      h.charAt(2);
+  var r = parseInt(h.substr(0, 2), 16),
+    g = parseInt(h.substr(2, 2), 16),
+    b = parseInt(h.substr(4, 2), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? "#000000" : "#ffffff";
+}
+/* Mix Saved Colors With Defualt */
+function normalizeColors(c) {
+  var d = PRESETS[0],
+    o = {};
+  c = c || {};
+  o.head = c.head || d.head;
+  o.cell = c.cell || d.cell;
+  o.bd = c.bd || d.bd;
+  o.headx = c.headx || (c.head ? readable(c.head) : d.headx);
+  o.cellx = c.cellx || (c.cell ? readable(c.cell) : d.cellx);
+  return o;
+}
+function applyTableColors() {
+  var targets = [$("#tablePrintArea"), $("#tPrev")],
+    i,
+    a;
+  for (i = 0; i < targets.length; i++) {
+    if (!targets[i]) continue;
+    a = targets[i].style;
+    a.setProperty("--t-head", tableColors.head);
+    a.setProperty("--t-headx", tableColors.headx);
+    a.setProperty("--t-cell", tableColors.cell);
+    a.setProperty("--t-cellx", tableColors.cellx);
+    a.setProperty("--t-bd", tableColors.bd);
+  }
+}
+function setColors(c) {
+  tableColors = normalizeColors(c);
+  applyTableColors();
+  commitIfAuto();
+}
+
+/* ---------- Settings & Sections ---------- */
+function snapshot() {
+  return JSON.stringify({
+    sections: sections,
+    subjects: subjects,
+    grades: grades,
+    passPercent: passPercent,
+    colors: tableColors,
+  });
+}
+function persistSettings() {
+  persistAll();
+  save(K.colors, tableColors);
+}
+function commitIfAuto() {
+  if (autoSave) persistSettings();
+} /* Auto Saving */
+function settingsOpen() {
+  return layerOpen("modal") && !!$("#sActions");
+}
+function actionsHtml() {
+  return autoSave
+    ? '<button class="btn" type="button" id="sDone">تم</button>'
+    : '<button class="btn" type="button" id="sSave">حفظ الإعدادات</button><button class="btn ghost" type="button" id="sCancel">إلغاء</button>';
+}
+function readPass() {
+  var p = num($("#sPass").value);
+  return p !== null && p >= 0 && p <= 100 ? p : null;
+}
+function fixActiveAfterRestore() {
+  if (sections.indexOf(activeTab) === -1) activeTab = sections[0];
+  if (
+    !isCustom(activeTab) &&
+    allowedYears(activeTab).indexOf(activeYear) === -1
+  )
+    activeYear = allowedYears(activeTab)[0];
+}
+function finishSettings(persist) {
+  var p = readPass();
+  if (p === null) return notify("نسبة النجاح يجب أن تكون بين 0 و100.");
+  passPercent = p;
+  if (persist) persistSettings();
+  backup = null;
+  closeModal();
+  renderAll();
+}
+function cancelSettings() {
+  if (backup) {
+    var b = JSON.parse(backup);
+    sections = b.sections;
+    subjects = b.subjects;
+    grades = b.grades;
+    passPercent = b.passPercent;
+    tableColors = b.colors;
+    fixActiveAfterRestore();
+    applyTableColors();
+  }
+  backup = null;
+  closeModal();
+  renderAll();
+}
+function closeSettings() {
+  if (autoSave) finishSettings(true);
+  else cancelSettings();
+}
+function bindActions() {
+  var d = $("#sDone"),
+    s = $("#sSave"),
+    c = $("#sCancel");
+  if (d)
+    d.addEventListener("click", function () {
+      finishSettings(true);
+    });
+  if (s)
+    s.addEventListener("click", function () {
+      finishSettings(true);
+    });
+  if (c) c.addEventListener("click", cancelSettings);
+}
+function refreshSettingsYear() {
+  var r = $("#yrText");
+  if (!r) return;
+  r.textContent = "الحالي: " + placeLabel();
+  $("#sYear").hidden = isCustom(activeTab);
+}
+function setColorInputs(c) {
+  $("#cHead").value = c.head;
+  $("#cHeadX").value = c.headx;
+  $("#cCell").value = c.cell;
+  $("#cCellX").value = c.cellx;
+  $("#cBd").value = c.bd;
+}
+function readColorInputs() {
+  return {
+    head: $("#cHead").value,
+    headx: $("#cHeadX").value,
+    cell: $("#cCell").value,
+    cellx: $("#cCellX").value,
+    bd: $("#cBd").value,
+  };
+}
+function toggleAutoSave(btn) {
+  autoSave = !autoSave;
+  save(K.auto, autoSave);
+  btn.classList.toggle("on", autoSave);
+  btn.setAttribute("aria-checked", autoSave);
+  if (autoSave) {
+    var p = readPass();
+    if (p !== null) passPercent = p;
+    persistSettings();
+    backup = null;
+  } else backup = snapshot();
+  $("#sActions").innerHTML = actionsHtml();
+  bindActions();
+}
+function settingsModal() {
+  openModal(
+    "<h3>الإعدادات</h3>" +
+      '<div class="field"><label for="sPass">نسبة النجاح العامة %</label><input id="sPass" type="number" min="0" max="100" step="any" value="' +
+      passPercent +
+      '"></div>' +
+      '<div class="field" id="yrRow"><span id="yrText">الحالي: ' +
+      esc(placeLabel()) +
+      '</span><button class="btn ghost" type="button" id="sYear"' +
+      (isCustom(activeTab) ? " hidden" : "") +
+      ">تغيير الصف الحالي</button></div>" +
+      '<h3>الأقسام</h3><div id="secList"></div>' +
+      '<div class="field"><input id="newSec" type="text" maxlength="30" placeholder="اسم القسم الجديد" style="-webkit-flex:1;flex:1;width:auto"><button class="btn" type="button" id="addSec" aria-label="إضافة قسم" style="margin-right:6px">' +
+      icon("add") +
+      "</button></div>" +
+      '<div class="field"><label>حفظ الإعدادات تلقائياً</label><button class="on-off-btn' +
+      (autoSave ? " on" : "") +
+      '" id="autoBtn" type="button" role="switch" aria-checked="' +
+      autoSave +
+      '" aria-label="حفظ الإعدادات تلقائياً"></button></div>' +
+      "<h3>ألوان الجدول</h3>" +
+      '<table class="tprev" id="tPrev"><tr><th>المادة</th><th>الدرجة</th></tr><tr><td>معاينة</td><td>٩٠</td></tr></table>' +
+      '<div class="swatches">' +
+      PRESETS.map(function (p, n) {
+        return (
+          '<button type="button" class="swatch" data-preset="' +
+          n +
+          '" title="' +
+          p.name +
+          '" aria-label="' +
+          p.name +
+          '" style="background:' +
+          p.cell +
+          ";border-color:" +
+          p.head +
+          '"></button>'
+        );
+      }).join("") +
+      "</div>" +
+      '<div class="field"><label for="cHead">لون خلفية الرأس</label><input id="cHead" type="color" value="' +
+      tableColors.head +
+      '"></div>' +
+      '<div class="field"><label for="cHeadX">لون نص الرأس</label><input id="cHeadX" type="color" value="' +
+      tableColors.headx +
+      '"></div>' +
+      '<div class="field"><label for="cCell">لون خلفية الخلايا</label><input id="cCell" type="color" value="' +
+      tableColors.cell +
+      '"></div>' +
+      '<div class="field"><label for="cCellX">لون نص الخلايا</label><input id="cCellX" type="color" value="' +
+      tableColors.cellx +
+      '"></div>' +
+      '<div class="field"><label for="cBd">لون الحدود</label><input id="cBd" type="color" value="' +
+      tableColors.bd +
+      '"></div>' +
+      '<div class="field"><button class="btn ghost" type="button" id="cReset">إعادة الافتراضي</button></div>' +
+      '<div class="actions" id="sActions">' +
+      actionsHtml() +
+      "</div>",
+  );
+  drawSecList();
+  applyTableColors();
+  bindActions();
+  $("#sYear").addEventListener("click", function () {
+    yearModal(activeTab);
+  });
+  $("#addSec").addEventListener("click", addSection);
+  $("#newSec").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") addSection();
+  });
+  $("#sPass").addEventListener("input", function () {
+    var p = readPass();
+    if (autoSave && p !== null) {
+      passPercent = p;
+      commitIfAuto();
     }
   });
-
-  const t2 = document.createElement("table");
-  t2.className = "grades-table";
-  t2.style.width = "auto";
-  t2.innerHTML = `<thead><tr><th>المجموع</th></tr></thead><tbody><tr><td>${tot}</td></tr><tr><td>${totMax}</td></tr></tbody>`;
-  container.appendChild(t2);
+  $("#autoBtn").addEventListener("click", function (e) {
+    toggleAutoSave(e.currentTarget);
+  });
+  var pb = document.querySelectorAll("[data-preset]"),
+    n;
+  for (n = 0; n < pb.length; n++)
+    pb[n].addEventListener("click", function (e) {
+      var p = PRESETS[Number(e.currentTarget.getAttribute("data-preset"))];
+      setColors(p);
+      setColorInputs(p);
+    });
+  ["cHead", "cHeadX", "cCell", "cCellX", "cBd"].forEach(function (id) {
+    $("#" + id).addEventListener("input", function () {
+      setColors(readColorInputs());
+    });
+  });
+  $("#cReset").addEventListener("click", function () {
+    setColors(PRESETS[0]);
+    setColorInputs(PRESETS[0]);
+    toast("أُعيدت ألوان الجدول إلى الافتراضية.");
+  });
 }
-
-function printFullResult() {
-  if (document.getElementById("result").style.display !== "block") {
-    showAlert("يرجى حساب النسبة قبل الطباعة");
-    return;
-  }
-  window.print();
+function drawSecList() {
+  $("#secList").innerHTML = sections
+    .map(function (id, n) {
+      return (
+        '<div class="sec-item"><span>' +
+        esc(sectionLabel(id)) +
+        "</span>" +
+        (sections.length > 1
+          ? '<button class="mini" type="button" data-delsec="' +
+            n +
+            '" aria-label="حذف القسم">' +
+            icon("trash-can") +
+            "</button>"
+          : "") +
+        "</div>"
+      );
+    })
+    .join("");
+  var b = document.querySelectorAll("[data-delsec]"),
+    i;
+  for (i = 0; i < b.length; i++)
+    b[i].addEventListener("click", function (e) {
+      deleteSection(Number(e.currentTarget.getAttribute("data-delsec")));
+    });
 }
-
-function printTableOnly() {
-  const type = activeSubTab;
-  if (!subjects[type] || subjects[type].length === 0) {
-    showAlert("لا توجد مواد لطباعة جدولها");
-    return;
-  }
-
-  renderTableOnly();
-  document.body.classList.add("printing-table-only");
-  window.print();
-  document.body.classList.remove("printing-table-only");
+function addSection() {
+  var name = $("#newSec").value.replace(/^\s+|\s+$/g, "");
+  if (!name) return notify("يرجى إدخال اسم القسم.");
+  var labels = DEFAULT_SECTIONS.map(sectionLabel);
+  if (sections.indexOf(name) !== -1 || labels.indexOf(name) !== -1)
+    return notify("اسم القسم مستخدم بالفعل.");
+  sections.push(name);
+  subjects[name] = [];
+  $("#newSec").value = "";
+  drawSecList();
+  commitIfAuto();
+  if (autoSave) renderTabs();
 }
-
-function ensureHtml2Canvas() {
-  if (typeof html2canvas === "undefined") {
-    showAlert(
-      "تعذر تحميل مكتبة معالجة الصور.\nيرجى التحقق من اتصالك بالإنترنت ثم إعادة تحميل الصفحة.",
-    );
-    return false;
-  }
-  return true;
-}
-
-async function prepareElementForCapture(element) {
-  element.classList.add("capturing");
-  document.body.classList.add("exporting-image");
-
-  // تغيير العنوان مؤقتًا لـ "نتيجتي" أثناء التصوير
-  const resultTitle = element.querySelector("h2");
-  if (resultTitle) {
-    resultTitle.dataset.originalText = resultTitle.textContent;
-    resultTitle.textContent = "نتيجتي";
-  }
-
-  // تغيير كلمة مجموعك لمجموعي في الصورة فقط
-  const resultText = element.querySelector("#result-text");
-  if (resultText) {
-    resultText.dataset.originalText = resultText.textContent;
-    resultText.textContent = resultText.textContent.replace("مجموعك", "مجموعي");
-  }
-
-  await new Promise((r) =>
-    requestAnimationFrame(() => requestAnimationFrame(r)),
+function deleteSection(n) {
+  if (sections.length <= 1) return;
+  var id = sections[n];
+  confirmBox(
+    "هل تريد حذف قسم «" + sectionLabel(id) + "» وجميع بياناته؟",
+    function () {
+      sections.splice(n, 1);
+      delete subjects[id];
+      Object.keys(grades).forEach(function (k) {
+        if (k.indexOf(id + "-") === 0) delete grades[k];
+      });
+      if (activeTab === id) {
+        activeTab = sections[0];
+        fixActiveAfterRestore();
+      }
+      drawSecList();
+      refreshSettingsYear();
+      commitIfAuto();
+      if (autoSave) renderAll();
+    },
+    "حذف",
   );
-  if (document.fonts && document.fonts.ready) {
-    try {
-      await document.fonts.ready;
-    } catch (_) {}
-  }
 }
 
-function getCaptureBackground() {
-  const isLight = document.documentElement.classList.contains("light-mode");
-  return isLight ? "#f8fafc" : "#334155";
+/* ---------- Helping ---------- */
+function helpModal() {
+  openModal(
+    '<h3>دليل الاستخدام</h3><div class="help">' +
+      "<p><b>المراحل والصفوف:</b> اختر القسم ثم المرحلة والصف. قسم البكالوريا يتضمن الصف الأول الثانوي فقط، أما الأقسام التي تضيفها فتعرض قائمة مواد واحدة مباشرة دون اختيار صف.</p>" +
+      "<p><b>أنواع المواد:</b></p><ul><li>مادة عادية: تدخل في المجموع.</li><li>مادة أساسية: اسمها مقفل ولا تُحذف، ويمكن تعديل درجتها ونسبة نجاحها وأعمال السنة.</li><li>مادة نجاح ورسوب: لا تدخل في المجموع ولها نسبة نجاح خاصة.</li></ul>" +
+      "<p><b>أعمال السنة:</b> فعّلها من نافذة التعديل على أن يساوي مجموع درجتي الأعمال والامتحان الدرجة العظمى، ويلزم إدخال القيمتين.</p>" +
+      "<p><b>الحفظ التلقائي للأقسام:</b> عند تفعيله تُحفظ إضافة الأقسام وحذفها فوراً، وعند إيقافه تُحفظ بعد الضغط على «حفظ الإعدادات».</p>" +
+      "<p><b>ألوان الجدول:</b> اختر لوناً جاهزاً أو خصّص الألوان من الإعدادات، وتنطبق على الطباعة وصورة الجدول.</p>" +
+      "<p><b>التصدير:</b> يمكنك مشاركة النتيجة كصورة، أو طباعة الجدول، أو حفظه كصورة.</p>" +
+      "<p><b>الخصوصية:</b> جميع البيانات محفوظة على جهازك فقط.</p></div>" +
+      '<div class="actions"><button class="btn" type="button" data-close>إغلاق</button></div>',
+  );
 }
 
-function downloadBlob(blob, fileName) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
+/* ---------- Exporting & Printing ---------- */
+function downloadBlob(blob, name) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setTimeout(function () {
+    URL.revokeObjectURL(a.href);
+  }, 2000);
 }
-
-function setButtonBusy(btn, busyText) {
-  if (!btn) return () => {};
-  const original = btn.innerHTML;
-  btn.disabled = true;
-  const span = btn.querySelector("span");
-  if (span) span.textContent = busyText;
-  return () => {
-    btn.disabled = false;
-    btn.innerHTML = original;
-  };
-}
-
-async function shareAsImage(event) {
-  if (document.getElementById("result").style.display !== "block") {
-    showAlert("يرجى حساب النسبة قبل المشاركة");
-    return;
-  }
-  if (!ensureHtml2Canvas()) return;
-
-  const element = document.getElementById("result");
-  const btn = event?.target?.closest("button");
-  const restoreBtn = setButtonBusy(btn, "جارٍ...");
-
-  try {
-    await prepareElementForCapture(element);
-
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: getCaptureBackground(),
-      logging: false,
-    });
-
-    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    if (!blob) throw new Error("toBlob returned null");
-
-    const fileName = "النتيجة.png";
-    const file = new File([blob], fileName, { type: "image/png" });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: "نتيجتي" });
-        return;
-      } catch (err) {
-        if (err.name === "AbortError") return;
-      }
+function toBlob(canvas) {
+  return new Promise(function (res) {
+    if (canvas.toBlob) {
+      canvas.toBlob(res, "image/png");
+      return;
     }
-
-    downloadBlob(blob, fileName);
-  } catch (err) {
-    console.error("shareAsImage failed:", err);
-    showAlert(
-      "تعذر إنشاء الصورة.\nيرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
-    );
-  } finally {
-    element.classList.remove("capturing");
+    var d = atob(canvas.toDataURL("image/png").split(",")[1]),
+      u = new Uint8Array(d.length),
+      i;
+    for (i = 0; i < d.length; i++) u[i] = d.charCodeAt(i);
+    res(new Blob([u], { type: "image/png" }));
+  });
+}
+function shot(el, opts) {
+  if (typeof html2canvas !== "function") {
+    notify("تعذر تحميل مكتبة التصدير.");
+    return Promise.reject(new Error("no html2canvas"));
+  }
+  return html2canvas(
+    el,
+    Object.assign({ scale: 2, useCORS: true, logging: false }, opts || {}),
+  );
+}
+function withResultExport(fn) {
+  var res = $("#result"),
+    title = $("#resTitle"),
+    maj = $("#majmou"),
+    t0 = title.textContent,
+    m0 = maj.textContent;
+  function restore() {
+    title.textContent = t0;
+    maj.textContent = m0;
+    res.classList.remove("capturing");
     document.body.classList.remove("exporting-image");
-
-    // إرجاع العنوان الأصلي "النتيجة" بعد التصوير
-    const resultTitle = element.querySelector("h2");
-    if (resultTitle && resultTitle.dataset.originalText) {
-      resultTitle.textContent = resultTitle.dataset.originalText;
-    }
-
-    // إرجاع كلمة مجموعك بعد التصوير
-    const resultText = element.querySelector("#result-text");
-    if (resultText && resultText.dataset.originalText) {
-      resultText.textContent = resultText.dataset.originalText;
-    }
-
-    restoreBtn();
   }
-}
-
-async function saveTableAsImage(event) {
-  const type = activeSubTab;
-  if (!subjects[type] || subjects[type].length === 0) {
-    showAlert("لا توجد مواد لحفظ جدولها");
-    return;
-  }
-  if (!ensureHtml2Canvas()) return;
-
-  const btn = event?.target?.closest("button");
-  const restoreBtn = setButtonBusy(btn, "جارٍ...");
-
-  renderTableOnly();
-  const el = document.getElementById("tablePrintArea");
-
+  res.classList.add("capturing");
   document.body.classList.add("exporting-image");
-  el.style.display = "block";
-
-  try {
-    await new Promise((r) =>
-      requestAnimationFrame(() => requestAnimationFrame(r)),
-    );
-
-    const canvas = await html2canvas(el, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-      logging: false,
+  title.textContent = "نتيجتي";
+  maj.textContent = "مجموعي";
+  return fn().then(
+    function (v) {
+      restore();
+      return v;
+    },
+    function (e) {
+      restore();
+      throw e;
+    },
+  );
+}
+function shareImage() {
+  if ($("#result").hidden || compute().missing.length)
+    return notify("أكمل إدخال الدرجات أولاً.");
+  withResultExport(function () {
+    return shot($("#result"), {
+      backgroundColor: window.getComputedStyle(document.body).backgroundColor,
+    }).then(toBlob);
+  })
+    .then(function (blob) {
+      if (!blob) return;
+      var file = null;
+      try {
+        file = new File([blob], "my-result.png", { type: "image/png" });
+      } catch (e) {
+        file = null;
+      }
+      if (
+        file &&
+        navigator.canShare &&
+        navigator.share &&
+        navigator.canShare({ files: [file] })
+      ) {
+        return navigator
+          .share({ files: [file], title: "نتيجتي" })
+          .catch(function (err) {
+            if (!err || err.name !== "AbortError")
+              downloadBlob(blob, "my-result.png");
+          });
+      }
+      downloadBlob(blob, "my-result.png");
+    })
+    .catch(function () {
+      notify("حدث خطأ أثناء إنشاء الصورة.");
     });
+}
+/* ---------- Marks Table ---------- 
+function gradesTableHtml(chunk, start) {
+  var h = "",
+    g = "",
+    m = "",
+    k,
+    o;
+  for (k = 0; k < chunk.length; k++) {
+    o = obtained(start + k);
+    h += "<th>" + esc(chunk[k].name) + "</th>";
+    g += "<td>" + (o === null ? "-" : fmt(o)) + "</td>";
+    m += "<td>" + fmt(chunk[k].max) + "</td>";
+  }
+  return (
+    '<table class="grades-table"><tr>' +
+    h +
+    "</tr><tr>" +
+    g +
+    "</tr><tr>" +
+    m +
+    "</tr></table>"
+  );
+}
+function totalTableHtml() {
+  var r = compute(),
+    ok = !r.missing.length;
+  return (
+    '<table class="total-table"><tr><th>المجموع</th></tr><tr><td>' +
+    (ok ? fmt(r.total) : "-") +
+    "</td></tr><tr><td>" +
+    (ok ? fmt(r.max) : "-") +
+    "</td></tr></table>"
+  );
+}
+function buildTable() {
+  var list = curList(),
+    c,
+    html;
+  var date = new Date().toLocaleDateString("ar-EG", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  html =
+    '<h3 class="cap-title">جدول الدرجات</h3><p class="cap-sub">' +
+    esc(placeLabel()) +
+    " &mdash; " +
+    esc(date) +
+    "</p>";
+  for (c = 0; c < list.length; c += CONFIG.tableChunk)
+    html += gradesTableHtml(list.slice(c, c + CONFIG.tableChunk), c);
+  $("#tablePrintArea").innerHTML = html + totalTableHtml();
+  applyTableColors();
+}
+function saveTable() {
+  if (!curList().length) return notify("لا توجد مواد لحفظها.");
+  if ($("#result").hidden || compute().missing.length)
+    return notify("أكمل إدخال الدرجات أولاً.");
+  buildTable();
+  var area = $("#tablePrintArea");
+  area.classList.add("cap");
+  document.body.classList.add("exporting-image");
+  shot(area, { backgroundColor: "#ffffff" })
+    .then(toBlob)
+    .then(function (blob) {
+      downloadBlob(blob, "grades-table.png");
+    })
+    .catch(function () {
+      notify("حدث خطأ أثناء حفظ الجدول.");
+    })
+    .then(function () {
+      area.classList.remove("cap");
+      document.body.classList.remove("exporting-image");
+    });
+}
+function fitScale(area) {
+  area.classList.add("pm");
+  var h = area.scrollHeight;
+  area.classList.remove("pm");
+  return h > CONFIG.print.heightPx
+    ? Math.max(CONFIG.print.minScale, CONFIG.print.heightPx / h)
+    : 1;
+}
+function applyPrintScale(area, s) {
+  if (s >= 1) return;
+  area.style.width = 100 / s + "%";
+  area.style.transformOrigin = "top right";
+  area.style.webkitTransform = area.style.transform = "scale(" + s + ")";
+  area.style.height = CONFIG.print.heightPx + "px";
+  area.style.overflow = "hidden";
+}
+function resetPrintScale(area) {
+  [
+    "width",
+    "height",
+    "overflow",
+    "transform",
+    "webkitTransform",
+    "transformOrigin",
+  ].forEach(function (p) {
+    area.style[p] = "";
+  });
+}
+function printTable() {
+  if (!curList().length) return notify("لا توجد مواد للطباعة.");
+  if ($("#result").hidden || compute().missing.length)
+    return notify("أكمل إدخال الدرجات أولاً.");
+  buildTable();
+  var area = $("#tablePrintArea"),
+    style = document.createElement("style");
+  style.id = "printPageStyle";
+  style.textContent = "@page{size:A4 landscape;margin:8mm}";
+  document.head.appendChild(style);
+  area.classList.add("compact");
+  applyPrintScale(area, fitScale(area));
+  document.body.classList.add("printing-table-only");
+  var done = function () {
+    document.body.classList.remove("printing-table-only");
+    area.classList.remove("compact");
+    resetPrintScale(area);
+    if (style.parentNode) style.parentNode.removeChild(style);
+    window.removeEventListener("afterprint", done);
+  };
+  window.addEventListener("afterprint", done);
+  window.print();
+} */
 
-    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    if (!blob) throw new Error("toBlob returned null");
+/* ---------- Marks Table ---------- */
+function renderChunk(cells) {
+  var r = compute(),
+    ok = !r.missing.length;
+  var h = "",
+    g = "",
+    m = "";
+  cells.forEach(function (cell) {
+    if (cell.total) {
+      h += '<th class="total-col">المجموع</th>';
+      g += '<td class="total-col">' + (ok ? fmt(r.total) : "-") + "</td>";
+      m += '<td class="total-col">' + (ok ? fmt(r.max) : "-") + "</td>";
+      return;
+    }
+    var s = curList()[cell.i],
+      o = obtained(cell.i);
+    h += "<th>" + esc(s.name) + "</th>";
+    g += "<td>" + (o === null ? "-" : fmt(o)) + "</td>";
+    m += "<td>" + fmt(s.max) + "</td>";
+  });
+  return (
+    '<table class="grades-table"><tr>' +
+    h +
+    "</tr><tr>" +
+    g +
+    "</tr><tr>" +
+    m +
+    "</tr></table>"
+  );
+}
 
-    downloadBlob(blob, "الجدول.png");
-  } catch (err) {
-    console.error("saveTableAsImage failed:", err);
-    showAlert(
-      "تعذر إنشاء صورة الجدول.\nيرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
-    );
-  } finally {
-    el.style.display = "none";
-    document.body.classList.remove("exporting-image");
-    restoreBtn();
+function buildTable() {
+  var list = curList();
+  var date = new Date().toLocaleDateString("ar-EG", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  var html =
+    '<h3 class="cap-title">جدول الدرجات</h3><p class="cap-sub">' +
+    esc(placeLabel()) +
+    " &mdash; " +
+    esc(date) +
+    "</p>";
+
+  if (!list.length) {
+    $("#tablePrintArea").innerHTML = html;
+    return;
+  }
+
+  /* ترتيب الخلايا: مواد داخلة في المجموع ← المجموع ← مواد نجاح/رسوب فقط */
+  var cells = [];
+  list.forEach(function (s, i) {
+    if (!s.passOnly) cells.push({ i: i });
+  });
+  cells.push({ total: true });
+  list.forEach(function (s, i) {
+    if (s.passOnly) cells.push({ i: i });
+  });
+
+  /* التقسيم: CONFIG.tableChunk مادة لكل جدول (افتراضي 6) */
+  var chunkSize = Math.max(1, Number(CONFIG.tableChunk) || 6);
+  var chunks = [];
+  for (var c = 0; c < cells.length; c += chunkSize) {
+    chunks.push(cells.slice(c, c + chunkSize));
+  }
+
+  /* حماية: لو "المجموع" اتحط لوحده في آخر جدول، نسحب آخر مادة من الجدول السابق */
+  if (
+    chunks.length > 1 &&
+    chunks[chunks.length - 1].length === 1 &&
+    chunks[chunks.length - 1][0].total
+  ) {
+    var prev = chunks[chunks.length - 2];
+    if (prev.length > 1) {
+      var moved = prev.pop();
+      chunks[chunks.length - 1].unshift(moved);
+    }
+  }
+
+  chunks.forEach(function (ch) {
+    html += renderChunk(ch);
+  });
+
+  $("#tablePrintArea").innerHTML = html;
+  applyTableColors();
+}
+
+function saveTable() {
+  if (!curList().length) return notify("لا توجد مواد لحفظها.");
+  if ($("#result").hidden || compute().missing.length)
+    return notify("أكمل إدخال الدرجات أولاً.");
+  buildTable();
+  var area = $("#tablePrintArea");
+  area.classList.add("cap");
+  document.body.classList.add("exporting-image");
+  shot(area, { backgroundColor: "#ffffff" })
+    .then(toBlob)
+    .then(function (blob) {
+      downloadBlob(blob, "grades-table.png");
+    })
+    .catch(function () {
+      notify("حدث خطأ أثناء حفظ الجدول.");
+    })
+    .then(function () {
+      area.classList.remove("cap");
+      document.body.classList.remove("exporting-image");
+    });
+}
+
+function fitScale(area) {
+  area.classList.add("pm");
+  var h = area.scrollHeight;
+  area.classList.remove("pm");
+  return h > CONFIG.print.heightPx
+    ? Math.max(CONFIG.print.minScale, CONFIG.print.heightPx / h)
+    : 1;
+}
+function applyPrintScale(area, s) {
+  if (s >= 1) return;
+  area.style.width = 100 / s + "%";
+  area.style.transformOrigin = "top right";
+  area.style.webkitTransform = area.style.transform = "scale(" + s + ")";
+  area.style.height = CONFIG.print.heightPx + "px";
+  area.style.overflow = "hidden";
+}
+function resetPrintScale(area) {
+  [
+    "width",
+    "height",
+    "overflow",
+    "transform",
+    "webkitTransform",
+    "transformOrigin",
+  ].forEach(function (p) {
+    area.style[p] = "";
+  });
+}
+function printTable() {
+  if (!curList().length) return notify("لا توجد مواد للطباعة.");
+  if ($("#result").hidden || compute().missing.length)
+    return notify("أكمل إدخال الدرجات أولاً.");
+  buildTable();
+  var area = $("#tablePrintArea"),
+    style = document.createElement("style");
+  style.id = "printPageStyle";
+  style.textContent = "@page{size:A4 landscape;margin:8mm}";
+  document.head.appendChild(style);
+  area.classList.add("compact");
+  applyPrintScale(area, fitScale(area));
+  document.body.classList.add("printing-table-only");
+  var done = function () {
+    document.body.classList.remove("printing-table-only");
+    area.classList.remove("compact");
+    resetPrintScale(area);
+    if (style.parentNode) style.parentNode.removeChild(style);
+    window.removeEventListener("afterprint", done);
+  };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("#themeIc").setAttribute(
+    "src",
+    "./images/" + (t === "dark" ? "sun" : "moon") + ".svg",
+  );
+  $("#themeBtn .tooltip-text").textContent =
+    t === "dark" ? "الوضع النهاري" : "الوضع الليلي";
+  $('meta[name="theme-color"]').setAttribute(
+    "content",
+    t === "dark" ? "#0f172a" : "#2563eb",
+  );
+  try {
+    localStorage.setItem(K.theme, t);
+  } catch (e) {
+    console.error("ignore");
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  applyTheme();
-  loadFromLocalStorage();
-  renderMainTabs();
-  switchMainTab(activeMainTab);
-});
+/* ---------- Linking ---------- */
+function renderAll() {
+  renderTabs();
+  renderContext();
+  renderSubjects();
+  updateResult(false);
+}
+/* ---------- Modals Closing ---------- */
+function topLayer() {
+  return layerOpen("dialog")
+    ? "dialog"
+    : layerOpen("pick")
+      ? "pick"
+      : layerOpen("modal")
+        ? "modal"
+        : null;
+}
+function dismissTop(fromBackdrop) {
+  var t = topLayer();
+  if (!t) return;
+  if (t === "dialog") {
+    if (fromBackdrop && !dialogBackdropCloses) return;
+    closeLayer("dialog");
+    return;
+  }
+  if (t === "modal" && settingsOpen()) {
+    if (!fromBackdrop) closeSettings();
+    return;
+  }
+  closeLayer(t);
+}
+function bindLayer(name) {
+  $(LAYERS[name][0]).addEventListener("click", function (e) {
+    if (e.target.id === LAYERS[name][0].slice(1)) dismissTop(true);
+    else if (e.target.closest("[data-close]")) {
+      if (name === "modal" && settingsOpen()) closeSettings();
+      else closeLayer(name);
+    }
+  });
+}
+function applySocialLinks() {
+  var a = document.querySelectorAll("[data-social]"),
+    i;
+  for (i = 0; i < a.length; i++)
+    a[i].setAttribute(
+      "href",
+      CONFIG.social[a[i].getAttribute("data-social")] || "#",
+    );
+}
+function clearGrades() {
+  grades[gKey()] = [];
+  save(K.gr, grades);
+  renderSubjects();
+  updateResult(false);
+}
 
-document.getElementById("currentYear").textContent = new Date().getFullYear();
+document.addEventListener("DOMContentLoaded", function () {
+  $("#currentYear").textContent = new Date().getFullYear();
+  applySocialLinks();
+  applyTheme(
+    document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark"
+      : "light",
+  );
+  applyTableColors();
+  renderAll();
+  $("#themeBtn").addEventListener("click", function () {
+    applyTheme(
+      document.documentElement.getAttribute("data-theme") === "dark"
+        ? "light"
+        : "dark",
+    );
+  });
+  $("#settingsBtn").addEventListener("click", function () {
+    backup = snapshot();
+    settingsModal();
+  });
+  $("#helpBtn").addEventListener("click", helpModal);
+  $("#changeYearBtn").addEventListener("click", function () {
+    yearModal(activeTab);
+  });
+  $("#mainTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sec]");
+    if (b) selectSection(b.getAttribute("data-sec"));
+  });
+  $("#subjectsBox").addEventListener("input", onInput);
+  $("#subjectsBox").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var a = b.getAttribute("data-act"),
+      i = Number(b.getAttribute("data-i"));
+    if (a === "edit") subjectModal(i);
+    else if (a === "del") deleteSubject(i);
+    else if (a === "add") subjectModal(null);
+    else if (a === "calc") updateResult(true);
+    else if (a === "clear")
+      confirmBox(
+        "هل تريد مسح جميع الدرجات في هذه القائمة؟",
+        clearGrades,
+        "مسح",
+      );
+  });
+  bindLayer("modal");
+  bindLayer("pick");
+  bindLayer("dialog");
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") dismissTop(false);
+  });
+  $("#shareBtn").addEventListener("click", shareImage);
+  $("#printTableBtn").addEventListener("click", printTable);
+  $("#saveTableBtn").addEventListener("click", saveTable);
+});
